@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title=${institution.institutionId == null ? 'Create Institution' : 'Edit Institution'},
+      content=~{::main},
+      scripts=~{::#pageScripts})}"> <body>
+<main>
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info">
+                    <h4 class="mb-0 text-white" th:text="${institution.institutionId == null ? 'Create New Institution' : 'Edit Institution: ' + institution.name}"></h4>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{${institution.institutionId == null} ? '/metadata/institutions' : '/metadata/institutions/' + ${institution.institutionId}}"
+                          th:object="${institution}" method="post">
+
+                        <input type="hidden" th:field="*{institutionId}" />
+
+                        <h4 class="card-title mt-3">General Information</h4>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label ">Institution Name <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{name}" class="form-control" required />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label ">TIN</label>
+                                <input type="text" th:field="*{tin}" class="form-control" />
+                            </div>
+                        </div>
+
+                        <h4 class="card-title mt-4">Location Details</h4>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Region</label>
+                                <select id="regionId" th:field="*{regionId}" class="form-control custom-select" required>
+                                    <option value="">-- Select Region --</option>
+                                    <option th:each="region : ${regionList}" th:value="${region.regionId}" th:text="${region.name}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">District</label>
+                                <select id="districtId" th:field="*{districtId}" class="form-control custom-select"
+                                        th:data-initial="${institution.districtId}" disabled>
+                                    <option value="">-- Select District --</option>
+                                    <option th:if="${institution.districtId != null}" th:value="${institution.districtId}"
+                                            th:text="${institution.districtName}" selected></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Council</label>
+                                <select id="councilId" th:field="*{councilId}" class="form-control custom-select"
+                                        th:data-initial="${institution.councilId}" disabled>
+                                    <option value="">-- Select Council --</option>
+                                    <option th:if="${institution.councilId != null}" th:value="${institution.councilId}"
+                                            th:text="${institution.councilName}" selected></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Ward</label>
+                                <select id="wardId" th:field="*{wardId}" class="form-control custom-select"
+                                        th:data-initial="${institution.wardId}" disabled>
+                                    <option value="">-- Select Ward --</option>
+                                    <option th:if="${institution.wardId != null}" th:value="${institution.wardId}"
+                                            th:text="${institution.wardName}" selected></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Street</label>
+                                <select id="streetId" th:field="*{streetId}" class="form-control custom-select"
+                                        th:data-initial="${institution.streetId}" disabled>
+                                    <option value="">-- Select Street --</option>
+                                    <option th:if="${institution.streetId != null}" th:value="${institution.streetId}"
+                                            th:text="${institution.streetName}" selected></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-actions mt-4">
+                            <button type="submit" class="btn btn-primary"> <i class="fa fa-check"></i> Save</button>
+                            <a th:href="@{/metadata/institutions}" class="btn btn-inverse">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block id="pageScripts">
+    <script th:inline="javascript">
+        $(document).ready(function () {
+            const regionSelect = $("#regionId");
+            const districtSelect = $("#districtId");
+            const councilSelect = $("#councilId");
+            const wardSelect = $("#wardId");
+            const streetSelect = $("#streetId");
+
+            function resetSelect(elem, placeholder) {
+                elem.html(`<option value="">${placeholder}</option>`).prop("disabled", true);
+            }
+
+            function loadData(url, targetElem, placeholder, nextCall = null, initialVal = null) {
+                if (!url.includes('//')) { // ensure ID is present
+                    resetSelect(targetElem, placeholder);
+                    return fetch(url)
+                        .then(res => res.json())
+                        .then(data => {
+                            targetElem.prop("disabled", false);
+                            data.forEach(item => {
+                                // Logic to handle dynamic ID keys from your API
+                                let id = item.districtId || item.councilId || item.wardId || item.streetId;
+                                targetElem.append(new Option(item.name, id));
+                            });
+                            if (initialVal) targetElem.val(initialVal);
+                            if (nextCall) nextCall();
+                        }).catch(err => console.error("Error:", err));
+                }
+            }
+
+            // Listeners
+            regionSelect.change(function() {
+                loadData(`/api/districts/by-region/${$(this).val()}`, districtSelect, "-- Select District --");
+                resetSelect(councilSelect, "-- Select Council --");
+                resetSelect(wardSelect, "-- Select Ward --");
+                resetSelect(streetSelect, "-- Select Street --");
+            });
+
+            districtSelect.change(function() {
+                loadData(`/api/councils/by-district/${$(this).val()}`, councilSelect, "-- Select Council --");
+                resetSelect(wardSelect, "-- Select Ward --");
+                resetSelect(streetSelect, "-- Select Street --");
+            });
+
+            councilSelect.change(function() {
+                loadData(`/api/wards/by-council/${$(this).val()}`, wardSelect, "-- Select Ward --");
+                resetSelect(streetSelect, "-- Select Street --");
+            });
+
+            wardSelect.change(function() {
+                loadData(`/api/streets/by-ward/${$(this).val()}`, streetSelect, "-- Select Street --");
+            });
+
+            // Edit Mode Initialization
+            const initRegion = regionSelect.val();
+            const initDistrict = districtSelect.data("initial");
+            const initCouncil = councilSelect.data("initial");
+            const initWard = wardSelect.data("initial");
+            const initStreet = streetSelect.data("initial");
+
+            if (initRegion) {
+                loadData(`/api/districts/by-region/${initRegion}`, districtSelect, "-- Select District --", () => {
+                    if (initDistrict) {
+                        districtSelect.val(initDistrict);
+                        loadData(`/api/councils/by-district/${initDistrict}`, councilSelect, "-- Select Council --", () => {
+                            if (initCouncil) {
+                                councilSelect.val(initCouncil);
+                                loadData(`/api/wards/by-council/${initCouncil}`, wardSelect, "-- Select Ward --", () => {
+                                    if (initWard) {
+                                        wardSelect.val(initWard);
+                                        loadData(`/api/streets/by-ward/${initWard}`, streetSelect, "-- Select Street --", () => {
+                                            if (initStreet) streetSelect.val(initStreet);
+                                        });
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+</th:block>
+</body>
+</html>

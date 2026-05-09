@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"   xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout/_base :: html(
+       title= 'Annual Subscription List',
+    content=~{::main})}">
+
+<head>
+<!--    <title>Annual Subscription List</title>-->
+</head>
+<body>
+    <main id="content" role="main">
+        <h2> Annual subscription fee</h2>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a class="btn btn-primary" th:href="@{/finance/AnnualSubscription/new}" >
+                <i class="fa fa-plus"></i> New Annual Subscription Fee
+            </a>
+
+            <form th:action="@{/finance/AnnualSubscription}" method="get" class="d-flex gap-2">
+                <input type="search" name="search"
+                       class="form-control me-2" style="width: 250px;"
+                       placeholder="Search Subscription ..."/>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+
+        <table class="table table-hover table-striped table-custom">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Subscription Name</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td> </td>
+                    <td> </td>
+                    <td> </td>
+                    <td> </td>
+                    <td> </td>
+                    <td> </td>
+                </tr>
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

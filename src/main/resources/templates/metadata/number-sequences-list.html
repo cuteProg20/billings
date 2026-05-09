@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Number Sequences',
+      content=~{::main})}">
+
+<head>
+    <title>Number Sequences</title>
+</head>
+<body>
+    <div id="content">
+        <main class="container-fluid card">
+            <h1>Number Sequences</h1>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <a th:href="@{/metadata/number-sequences/add}" class="btn btn-primary">
+                    <i class="ti ti-plus"></i> New Sequence
+                </a>
+
+                <form th:action="@{/metadata/number-sequences}" method="get" class="d-flex">
+                    <input type="search" name="search" th:value="${searchTerm}"
+                           class="form-control me-2" style="width: 250px;"
+                           placeholder="Search ..."/>
+                    <button type="submit" class="btn btn-secondary">Search</button>
+                </form>
+            </div>
+
+
+            <table class="table table-hover table-striped table-custom">
+                <thead>
+                <tr>
+                    <th>
+<!--                        <a th:href="@{/metadata/number-sequences(page=${page.number}, size=${page.size}, sort='sequenceId,' + (${page.sort.toString().contains('sequenceId: ASC') ? 'desc' : 'asc'}), search=${searchTerm})}"-->
+<!--                           class="text-decoration-none text-dark">-->
+<!--                            ID-->
+<!--                        </a>-->
+                        #
+                    </th>
+                    <th>
+                        <a th:href="@{/metadata/number-sequences(page=${page.number}, size=${page.size}, sort='sequenceType,' + (${page.sort.toString().contains('sequenceType: ASC') ? 'desc' : 'asc'}), search=${searchTerm})}"
+                           class="text-decoration-none text-dark">
+                            Sequence Type
+                        </a>
+                    </th>
+                    <th>
+                        <a th:href="@{/metadata/number-sequences(page=${page.number}, size=${page.size}, sort='category,' + (${page.sort.toString().contains('category: ASC') ? 'desc' : 'asc'}), search=${searchTerm})}"
+                           class="text-decoration-none text-dark">
+                            Category
+                        </a>
+                    </th>
+                    <th>Prefix</th>
+                    <th>Initial Number</th>
+                    <th>Current Number</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="sequence, sequenceStat : ${page.content}">
+                    <td th:text="${sequenceStat.count}"></td>
+                    <td th:text="${sequence.sequenceType.label}"></td>
+                    <td th:text="${sequence.category.label}"></td>
+                    <td th:text="${sequence.prefix}"></td>
+                    <td th:text="${sequence.initialNumber}"></td>
+                    <td th:text="${sequence.currentNumber}"></td>
+                    <td>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-info dropdown-toggle"
+                                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-cog"></i>
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" style="color: #0b67cd"
+                                       th:href="@{/metadata/number-sequences/edit/{id}(id=${sequence.sequenceId})}">
+                                        <i class="fas fa-edit me-2"></i> Edit
+                                    </a>
+                                </li>
+                                <li>
+                                    <form th:action="@{/metadata/number-sequences/delete/{id}(id=${sequence.sequenceId})}" method="post">
+                                        <button type="submit" class="dropdown-item" style="color: #FF3131"
+                                                onclick="return confirm('Are you sure you want to delete this sequence?')">
+                                            <i class="fas fa-trash-alt me-2"></i> Delete
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${page.empty}">
+                    <td colspan="7" class=" alert alert-info text-center py-4 text-muted">
+                        <i class="fas fa-info-circle fa-2x mb-2"></i>
+                        <h5 class="mb-0"> No sequences found. </h5>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div th:if="${page.totalPages > 0}" class="d-flex justify-content-between align-items-center mt-4">
+
+                <div class="text-muted small">
+                    Showing
+                    <span th:text="${page.totalElements == 0 ? 0 : (page.number * page.size + 1)}">1</span>
+                    to
+                    <span th:text="${(page.number + 1) * page.size > page.totalElements ? page.totalElements : (page.number + 1) * page.size}">10</span>
+                    of <span th:text="${page.totalElements}">50</span> entries
+                </div>
+
+                <nav aria-label="Page navigation">
+                    <ul class="pagination mb-0">
+
+                        <li class="page-item" th:classappend="${!page.hasPrevious()} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/settings/number-sequences(page=${page.number - 1}, size=${page.size}, sort=${sort}, search=${searchTerm})}"
+                               aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+
+                        <li class="page-item"
+                            th:each="pageIndex : ${#numbers.sequence(0, page.totalPages - 1)}"
+                            th:classappend="${pageIndex == page.number} ? 'active'">
+                            <a class="page-link"
+                               th:href="@{/settings/number-sequences(page=${pageIndex}, size=${page.size}, sort=${sort}, search=${searchTerm})}"
+                               th:text="${pageIndex + 1}">1</a>
+                        </li>
+
+                        <li class="page-item" th:classappend="${!page.hasNext()} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/settings/number-sequences(page=${page.number + 1}, size=${page.size}, sort=${sort}, search=${searchTerm})}"
+                               aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ================= USER MANAGEMENT ================= -->
+<th:block th:fragment="user-management" th:if="${menuGroup == 'USER_MGMT'}">
+    <li class="nav-small-cap">
+        <i class="fa fa-users-cog me-2" aria-hidden="true"></i>USER MANAGEMENT
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/dashboard/users}" class="sidebar-link" data-path="/dashboard/users">
+            <i class="fa fa-gauge me-2" aria-hidden="true"></i>
+            <span>Dashboard</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/actors/users}" class="sidebar-link" data-path="/actors/users">
+            <i class="fa fa-users me-2" aria-hidden="true"></i>
+            <span>Users</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <!-- fa-user-check is FA5 Pro — replaced with fa-user-pen (FA6 free) -->
+        <a th:href="@{/actors/surveyors/lists}" class="sidebar-link" data-path="/actors/surveyors/lists">
+            <i class="fa fa-user-pen me-2" aria-hidden="true"></i>
+            <span>Surveyors</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/actors/permissions}" class="sidebar-link" data-path="/actors/permissions">
+            <i class="fa fa-shield-halved me-2" aria-hidden="true"></i>
+            <span>Permissions</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/actors/roles}" class="sidebar-link" data-path="/actors/roles">
+            <i class="fa fa-briefcase me-2" aria-hidden="true"></i>
+            <span>Roles</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/audit-logs}" class="sidebar-link" data-path="/audit-logs">
+            <i class="fa fa-clock-rotate-left me-2" aria-hidden="true"></i>
+            <span>Audit Logs</span>
+        </a>
+    </li>
+</th:block>
+
+<!-- ================= SETTINGS MANAGEMENT ================= -->
+<th:block th:fragment="setting-management" th:if="${menuGroup == 'SETTINGS'}">
+    <li class="nav-small-cap">
+        <i class="fa fa-cog me-2" aria-hidden="true"></i>SETTINGS MANAGEMENT
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/dashboard/settings}" class="sidebar-link" data-path="/dashboard/settings">
+            <i class="fa fa-gauge me-2" aria-hidden="true"></i>
+            <span>Dashboard</span>
+        </a>
+    </li>
+
+    <!-- Geo Location -->
+    <li class="sidebar-item">
+        <a class="sidebar-link"
+           href="#geoMenu"
+           data-bs-toggle="collapse"
+           role="button"
+           aria-expanded="false"
+           aria-controls="geoMenu">
+            <i class="fa fa-compass me-2" aria-hidden="true"></i>
+            <span>Geo Location</span>
+            <i class="fa fa-chevron-down ms-auto small" aria-hidden="true"></i>
+        </a>
+        <ul id="geoMenu" class="collapse list-unstyled ps-5">
+            <li><a th:href="@{/metadata/regions}"   class="d-block py-2 text-decoration-none small" data-path="/metadata/regions">Regions</a></li>
+            <li><a th:href="@{/metadata/districts}" class="d-block py-2 text-decoration-none small" data-path="/metadata/districts">Districts</a></li>
+            <li><a th:href="@{/metadata/councils}"  class="d-block py-2 text-decoration-none small" data-path="/metadata/councils">Councils</a></li>
+            <li><a th:href="@{/metadata/wards}"     class="d-block py-2 text-decoration-none small" data-path="/metadata/wards">Wards</a></li>
+            <li><a th:href="@{/metadata/streets}"   class="d-block py-2 text-decoration-none small" data-path="/metadata/streets">Streets</a></li>
+        </ul>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/workflows/processes}" class="sidebar-link" data-path="/workflows/processes">
+            <i class="fa fa-code-branch me-2" aria-hidden="true"></i>
+            <span>Workflow Process</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/metadata/number-sequences}" class="sidebar-link" data-path="/metadata/number-sequences">
+            <i class="fa fa-hashtag me-2" aria-hidden="true"></i>
+            <span>R/Number Service</span>
+        </a>
+    </li>
+
+    <!-- Office -->
+    <li class="sidebar-item">
+        <a class="sidebar-link"
+           href="#officeMenu"
+           data-bs-toggle="collapse"
+           role="button"
+           aria-expanded="false"
+           aria-controls="officeMenu">
+            <i class="fa fa-building me-2" aria-hidden="true"></i>
+            <span>Office</span>
+            <i class="fa fa-chevron-down ms-auto small" aria-hidden="true"></i>
+        </a>
+        <ul id="officeMenu" class="collapse list-unstyled ps-5">
+            <li><a th:href="@{/metadata/offices}"      class="d-block py-2 text-decoration-none small" data-path="/metadata/offices">Offices</a></li>
+            <li><a th:href="@{/metadata/institutions}" class="d-block py-2 text-decoration-none small" data-path="/metadata/institutions">Institutions</a></li>
+            <li><a th:href="@{/actors/firms}"          class="d-block py-2 text-decoration-none small" data-path="/actors/firms">Firms</a></li>
+        </ul>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/workflows/documents}" class="sidebar-link" data-path="/workflows/documents">
+            <i class="fa fa-paperclip me-2" aria-hidden="true"></i>
+            <span>Attachment Types</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/finance/bank-accounts}" class="sidebar-link" data-path="/finance/bank-accounts">
+            <i class="fa fa-university me-2" aria-hidden="true"></i>
+            <span>Bank Accounts</span>
+        </a>
+    </li>
+
+    <!-- Service Setting -->
+    <li class="sidebar-item">
+        <a class="sidebar-link"
+           href="#serviceMenu"
+           data-bs-toggle="collapse"
+           role="button"
+           aria-expanded="false"
+           aria-controls="serviceMenu">
+            <i class="fa fa-cogs me-2" aria-hidden="true"></i>
+            <span>Service Setting</span>
+            <i class="fa fa-chevron-down ms-auto small" aria-hidden="true"></i>
+        </a>
+        <ul id="serviceMenu" class="collapse list-unstyled ps-5">
+            <li><a th:href="@{/workflows/services}"    class="d-block py-2 text-decoration-none small" data-path="/workflows/services">Services</a></li>
+            <li><a th:href="@{/metadata/catalogues}"   class="d-block py-2 text-decoration-none small" data-path="/metadata/catalogues">Service Catalogue</a></li>
+            <li><a th:href="@{/finance/offerings}"     class="d-block py-2 text-decoration-none small" data-path="/finance/offerings">Service Offerings</a></li>
+        </ul>
+    </li>
+</th:block>
+
+<!-- ================= BILLING MANAGEMENT ================= -->
+<th:block th:fragment="billing-management" th:if="${menuGroup == 'BILLING'}">
+    <li class="nav-small-cap">
+        <!-- fa-money-bill-wave is FA5 Pro — replaced with fa-money-bill-trend-up (FA6 free) -->
+        <i class="fa fa-money-bill-trend-up me-2" aria-hidden="true"></i>BILLING MANAGEMENT
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/dashboard/billing}" class="sidebar-link" data-path="/dashboard/billing">
+            <i class="fa fa-gauge me-2" aria-hidden="true"></i>
+            <span>Dashboard</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/finance/fee-types}" class="sidebar-link" data-path="/finance/fee-types">
+            <i class="fa fa-money-bill me-2" aria-hidden="true"></i>
+            <span>Fee Types</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/finance/fee-structures}" class="sidebar-link" data-path="/finance/fee-structures">
+            <i class="fa fa-file-invoice-dollar me-2" aria-hidden="true"></i>
+            <span>Fee Structures</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/finance/exchange-rates}" class="sidebar-link" data-path="/finance/exchange-rates">
+            <i class="fa fa-right-left me-2" aria-hidden="true"></i>
+            <span>Exchange Rates</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/finance/project-fees}" class="sidebar-link" data-path="/finance/project-fees">
+            <i class="fa fa-credit-card me-2" aria-hidden="true"></i>
+            <span>Project Fees</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/finance/AnnualSubscription}" class="sidebar-link" data-path="/finance/AnnualSubscription">
+            <i class="fa fa-calendar-days me-2" aria-hidden="true"></i>
+            <span>Annual Subscription</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/actors/users/fine-list}" class="sidebar-link" data-path="/actors/users/fine-list">
+            <i class="fa fa-triangle-exclamation me-2" aria-hidden="true"></i>
+            <span>Fines</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/finance/fine-registrations}" class="sidebar-link" data-path="/finance/fine-registrations">
+            <i class="fa fa-gavel me-2" aria-hidden="true"></i>
+            <span>Fine Registration</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/finance/payments}" class="sidebar-link" data-path="/finance/payments">
+            <i class="fa fa-file-invoice me-2" aria-hidden="true"></i>
+            <span>Bills</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/finance/reconciliations}" class="sidebar-link" data-path="/finance/reconciliations">
+            <i class="fa fa-scale-balanced me-2" aria-hidden="true"></i>
+            <span>Reconciliation</span>
+        </a>
+    </li>
+</th:block>
+
+<!-- ================= SERVICE MANAGEMENT ================= -->
+<th:block th:fragment="service-management" th:if="${menuGroup == 'REGISTRATION'}">
+    <li class="nav-small-cap">
+        <i class="fa fa-clipboard-list me-2" aria-hidden="true"></i>SERVICE MANAGEMENT
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/dashboard/services}" class="sidebar-link" data-path="/dashboard/services">
+            <i class="fa fa-gauge me-2" aria-hidden="true"></i>
+            <span>Dashboard</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/actors/firms}" class="sidebar-link" data-path="/actors/firms">
+            <i class="fa fa-building me-2" aria-hidden="true"></i>
+            <span>Firm Registration</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/actors/surveyors}" class="sidebar-link" data-path="/actors/surveyors">
+            <i class="fa fa-user me-2" aria-hidden="true"></i>
+            <span>Individual Registration</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/workflows/applications}" class="sidebar-link" data-path="/workflows/applications">
+            <i class="fa fa-list-check me-2" aria-hidden="true"></i>
+            <span>Service Requests</span>
+        </a>
+    </li>
+</th:block>
+
+<!-- ================= REPORT MANAGEMENT ================= -->
+<th:block th:fragment="report-management" th:if="${menuGroup == 'REPORTS'}">
+    <li class="nav-small-cap">
+        <i class="fa fa-chart-bar me-2" aria-hidden="true"></i>REPORT MANAGEMENT
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/dashboard/reports}" class="sidebar-link" data-path="/dashboard/reports">
+            <i class="fa fa-gauge me-2" aria-hidden="true"></i>
+            <span>Dashboard</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/reports/audit-trails}" class="sidebar-link" data-path="/reports/audit-trails">
+            <i class="fa fa-clock-rotate-left me-2" aria-hidden="true"></i>
+            <span>Audit Trails</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/reports/agm}" class="sidebar-link" data-path="/reports/agm">
+            <i class="fa fa-chart-line me-2" aria-hidden="true"></i>
+            <span>AGM</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <!-- fa-hand-holding-usd is FA5 Pro — replaced with fa-hand-holding-dollar (FA6 free) -->
+        <a th:href="@{/reports/member-fines}" class="sidebar-link" data-path="/reports/member-fines">
+            <i class="fa fa-hand-holding-dollar me-2" aria-hidden="true"></i>
+            <span>Member Fine</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <!-- fa-user-gear is FA5 Pro — replaced with fa-user-tie (FA6 free) -->
+        <a th:href="@{/reports/project-professional-fees}" class="sidebar-link" data-path="/reports/project-professional-fees">
+            <i class="fa fa-user-tie me-2" aria-hidden="true"></i>
+            <span>Project Professional Fee</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/reports/official-stamp-fees}" class="sidebar-link" data-path="/reports/official-stamp-fees">
+            <i class="fa fa-stamp me-2" aria-hidden="true"></i>
+            <span>Official Stamp Fee</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <!-- fa-calendar-check is FA5 Pro — replaced with fa-calendar-check (FA6 free, same name but check it loads) -->
+        <a th:href="@{/reports/firm-annual-subscriptions}" class="sidebar-link" data-path="/reports/firm-annual-subscriptions">
+            <i class="fa fa-calendar-check me-2" aria-hidden="true"></i>
+            <span>Firm A/Subscription</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/reports/tp-annual-subscriptions}" class="sidebar-link" data-path="/reports/tp-annual-subscriptions">
+            <i class="fa fa-calendar-days me-2" aria-hidden="true"></i>
+            <span>Annual Sub Fee</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/reports/all}" class="sidebar-link" data-path="/reports/all">
+            <i class="fa fa-file-lines me-2" aria-hidden="true"></i>
+            <span>All Reports</span>
+        </a>
+    </li>
+
+    <!-- CPD -->
+    <li class="sidebar-item">
+        <a class="sidebar-link"
+           href="#CPDMenu"
+           data-bs-toggle="collapse"
+           role="button"
+           aria-expanded="false"
+           aria-controls="CPDMenu">
+            <i class="fa fa-cubes me-2" aria-hidden="true"></i>
+            <span>CPD Report</span>
+            <i class="fa fa-chevron-down ms-auto small" aria-hidden="true"></i>
+        </a>
+        <ul id="CPDMenu" class="collapse list-unstyled ps-5">
+            <li><a th:href="@{/reports/compliance}" class="d-block py-2 text-decoration-none small" data-path="/reports/compliance">Board Report</a></li>
+            <li><a th:href="@{/cases}"              class="d-block py-2 text-decoration-none small" data-path="/cases">Disciplinary Cases</a></li>
+        </ul>
+    </li>
+</th:block>
+
+<!-- ================= DEFAULT SIDEBAR ================= -->
+<!--
+    NOTE: This fragment renders when menuGroup == 'DEFAULT' OR menuGroup is null.
+    Controllers that do not set menuGroup will automatically fall through to this menu.
+    To show a specific menu section, set the 'menuGroup' model attribute in your controller,
+    e.g. model.addAttribute("menuGroup", "USER_MGMT");
+-->
+<th:block th:fragment="sidebar" th:if="${menuGroup == 'DEFAULT' or menuGroup == null}">
+    <li class="nav-small-cap">
+        <i class="fa fa-th-large me-2" aria-hidden="true"></i>MAIN MENU
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/dashboard/home}" class="sidebar-link" data-path="/dashboard/home">
+            <i class="fa fa-house me-2" aria-hidden="true"></i>
+            <span>Dashboard</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/actors/surveyors}" class="sidebar-link" data-path="/actors/surveyors">
+            <i class="fa fa-file-lines me-2" aria-hidden="true"></i>
+            <span>Registration</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/workflows/applications}" class="sidebar-link" data-path="/workflows/applications">
+            <i class="fa fa-list-check me-2" aria-hidden="true"></i>
+            <span>Service Requests</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/institution/users}" class="sidebar-link" data-path="/institution/users">
+            <i class="fa fa-user me-2" aria-hidden="true"></i>
+            <span>Institution User</span>
+        </a>
+    </li>
+
+    <li class="sidebar-item">
+        <a th:href="@{/cpd/dashboard/2}" class="sidebar-link" data-path="/cpd/dashboard/2">
+            <i class="fa fa-database me-2" aria-hidden="true"></i>
+            <span>CPD</span>
+        </a>
+    </li>
+</th:block>
+
+</body>
+</html>

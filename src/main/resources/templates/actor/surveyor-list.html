@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Surveyor List',
+      content=~{::main})}">
+<head>
+  <title>Surveyor Directory</title>
+</head>
+<body>
+
+<div id="content">
+  <main class="container-fluid card">
+    <h1 class="mb-4">Surveyor Directory</h1>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div class="d-flex gap-3 mt-4 text-start">
+        <a th:href="@{/actors/surveyors/new}" class="btn btn-primary">
+          <i class="ti ti-plus"></i>
+          Register Surveyor
+        </a>
+      </div>
+
+      <form th:action="@{/actors/surveyors/lists}" method="get" class="d-flex gap-2">
+        <select name="category" class="form-select custom-select" style="width: 180px;">
+          <option value="" th:selected="${selectedCategory == null}">-- All Categories --</option>
+          <option value="INDIVIDUAL" th:selected="${selectedCategory == 'INDIVIDUAL'}">Individual</option>
+          <option value="FIRM" th:selected="${selectedCategory == 'FIRM'}">Firm</option>
+        </select>
+        <select name="nationality" class="form-select custom-select" style="width: 180px;">
+          <option value="" th:selected="${selectedNationality == null}">-- All Nationalities --</option>
+          <option value="LOCAL" th:selected="${selectedNationality == 'LOCAL'}">Local</option>
+          <option value="FOREIGN" th:selected="${selectedNationality == 'FOREIGN'}">Foreign</option>
+        </select>
+        <input type="search" name="search" th:value="${searchTerm}"
+               class="form-control me-2" style="width: 250px;"
+               placeholder="Search Name, NIN, Reg #..."/>
+        <button type="submit" class="btn btn-secondary">Search</button>
+      </form>
+    </div>
+
+    <table class="table table-striped table-hover table-bordered">
+      <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th>
+          <a th:href="@{/actors/surveyors/lists(page=${currentPage}, size=${pageSize},
+                       search=${searchTerm}, sortBy='firstName',
+                       sortDir=${sortBy == 'firstName' ? reverseSortDir : 'asc'})}">
+            Full Name
+            <i class="ti"
+               th:classappend="${sortBy == 'firstName'} ? (${sortDir == 'asc'} ? 'ti-sort-ascending' : 'ti-sort-descending') : 'ti-selector'">
+            </i>
+          </a>
+        </th>
+        <th>Category / Nationality</th>
+        <th>Email / Phone</th>
+        <th>Registration #</th>
+        <th>TIN / NIN</th>
+        <th>Planner Type</th>
+        <th>Employment</th>
+        <th>
+          <a th:href="@{/actors/surveyors/lists(page=${currentPage}, size=${pageSize},
+                       search=${searchTerm}, sortBy='status',
+                       sortDir=${sortBy == 'status' ? reverseSortDir : 'asc'})}">
+            Status
+            <i class="ti"
+               th:classappend="${sortBy == 'status'} ? (${sortDir == 'asc'} ? 'ti-sort-ascending' : 'ti-sort-descending') : 'ti-selector'">
+            </i>
+          </a>
+        </th>
+        <th>Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="surveyor, surveyorStat : ${surveyors}">
+        <td th:text="${currentPage * pageSize + surveyorStat.count}"></td>
+
+        <td>
+          <div th:text="${surveyor.fullName != null} ? ${surveyor.fullName} :
+                                   (${surveyor.firstName} + ' ' +
+                                   (${surveyor.middleName} != null ? ${surveyor.middleName} + ' ' : '') +
+                                   ${surveyor.lastName})">
+          </div>
+          <small class="text-muted" th:text="${surveyor.firmName}"
+                 th:if="${surveyor.firmName != null}"></small>
+        </td>
+
+        <td>
+                    <span class="badge"
+                          th:classappend="${surveyor.category != null and surveyor.category.name() == 'FIRM'} ? 'bg-info' : 'bg-primary'"
+                          th:text="${surveyor.category}">
+                    </span>
+          <br/>
+          <small class="text-muted" th:text="${surveyor.nationality}"></small>
+        </td>
+
+        <td>
+          <div th:text="${surveyor.email}"></div>
+          <small class="text-muted" th:text="${surveyor.phone}"></small>
+        </td>
+
+        <td>
+          <div th:text="${surveyor.registrationNumber}"></div>
+          <small class="text-muted"
+                 th:if="${surveyor.fullRegistrationDate != null}"
+                 th:text="'Full: ' + ${#temporals.format(surveyor.fullRegistrationDate, 'dd-MM-yyyy')}">
+          </small>
+          <small class="text-muted"
+                 th:if="${surveyor.graduateRegistrationDate != null}"
+                 th:text="'Grad: ' + ${#temporals.format(surveyor.graduateRegistrationDate, 'dd-MM-yyyy')}">
+          </small>
+        </td>
+
+        <td>
+          <div th:text="${surveyor.tin}"></div>
+          <small class="text-muted"
+                 th:text="${surveyor.nin != null} ? ${surveyor.nin} : ${surveyor.passportNumber}">
+          </small>
+        </td>
+
+        <td th:text="${surveyor.plannerType}"></td>
+
+        <td>
+          <div th:text="${surveyor.employmentStatus}"></div>
+          <small class="text-muted"
+                 th:if="${surveyor.employerName != null}"
+                 th:text="${surveyor.employerName}">
+          </small>
+        </td>
+
+        <td th:text="${surveyor.status}"
+            th:classappend="${surveyor.status == 'ACTIVE'} ? 'table-success' :
+                                    (${surveyor.status == 'PENDING'} ? 'table-warning' : 'table-danger')">
+        </td>
+
+        <td class="actions">
+          <div class="dropdown" style="display: inline-block;">
+            <button class="btn btn-sm btn-info dropdown-toggle"
+                    type="button"
+                    th:id="${'surveyorActionsDropdown_' + surveyor.surveyorId}"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false">
+              <i class="fas fa-cog"></i> Actions
+            </button>
+            <ul class="dropdown-menu"
+                th:aria-labelledby="${'surveyorActionsDropdown_' + surveyor.surveyorId}">
+              <li>
+                <a class="dropdown-item"
+                   style="color: #0b67cd"
+                   th:href="@{/actors/surveyors/{id}(id=${surveyor.surveyorId})}">
+                  <i class="fas fa-eye me-2"></i> View
+                </a>
+              </li>
+<!--              <li>-->
+<!--                <a class="dropdown-item"-->
+<!--                   style="color: #0b67cd"-->
+<!--                   th:href="@{/actors/surveyors/{id}/edit(id=${surveyor.surveyorId})}">-->
+<!--                  <i class="fas fa-edit me-2"></i> Edit-->
+<!--                </a>-->
+<!--              </li>-->
+            </ul>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div th:if="${totalElements == 0}" class="alert alert-warning text-center mt-3">
+      No surveyors found matching the current search or filter criteria.
+    </div>
+
+    <div th:if="${totalPages > 0}" class="d-flex justify-content-between align-items-center mt-4">
+
+      <div class="text-muted small">
+        Showing
+        <span th:text="${totalElements == 0 ? 0 : (currentPage * pageSize + 1)}">1</span>
+        to
+        <span th:text="${(currentPage + 1) * pageSize > totalElements ? totalElements : (currentPage + 1) * pageSize}">10</span>
+        of <span th:text="${totalElements}">50</span> entries
+      </div>
+
+      <nav aria-label="Page navigation">
+        <ul class="pagination mb-0">
+
+          <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{/actor/surveyors(page=${currentPage - 1}, size=${pageSize},
+                              search=${searchTerm}, sortBy=${sortBy}, sortDir=${sortDir})}"
+               aria-label="Previous">
+              <span aria-hidden="true">&laquo;</span>
+            </a>
+          </li>
+
+          <li class="page-item"
+              th:each="pageNumber : ${#numbers.sequence(0, totalPages - 1)}"
+              th:classappend="${pageNumber == currentPage} ? 'active'">
+            <a class="page-link"
+               th:href="@{/actor/surveyors(page=${pageNumber}, size=${pageSize},
+                              search=${searchTerm}, sortBy=${sortBy}, sortDir=${sortDir})}"
+               th:text="${pageNumber + 1}">1</a>
+          </li>
+
+          <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{/actor/surveyors(page=${currentPage + 1}, size=${pageSize},
+                              search=${searchTerm}, sortBy=${sortBy}, sortDir=${sortDir})}"
+               aria-label="Next">
+              <span aria-hidden="true">&raquo;</span>
+            </a>
+          </li>
+
+        </ul>
+      </nav>
+    </div>
+
+  </main>
+</div>
+</body>
+</html>

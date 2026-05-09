@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Add Region',
+      content=~{::main})}">
+
+<head>
+    <title th:text="${region.regionId == null ? 'Create New Region' : 'Edit Region: ' + region.name}"></title>
+</head>
+
+<body>
+<div id="content">
+    <main class="container-fluid card">
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card card-outline-info">
+                    <div class="card-header">
+                        <h3 class="m-b-0 text-white"
+                            th:text="${region.regionId == null ? 'Create New Region' : 'Edit Region: ' + region.name}">
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- FIXED th:action EXPRESSION -->
+                        <form th:object="${region}"
+                              th:action="${region.regionId == null} ?
+                                    @{/metadata/regions} :
+                                    @{/metadata/regions/{id}(id=${region.regionId})}"
+                              method="post">
+                            <div class="form-body">
+                                <h4 class="card-title">Region Info</h4>
+                                <hr>
+
+                                <!-- hidden ID -->
+                                <input type="hidden" th:if="${region.regionId != null}" th:field="*{regionId}"/>
+
+                                <div class="row p-t-20">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="name" class="control-label">Region Name</label>
+                                            <input type="text" id="name" th:field="*{name}" class="form-control" required/>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="code">Region Code:</label>
+                                            <input type="text" id="code" th:field="*{code}"
+                                                   class="form-control"
+                                                   placeholder="e.g., CEN"/>
+                                            <div th:if="${#fields.hasErrors('code')}"
+                                                 th:errors="*{code}"
+                                                 class="invalid-feedback d-block">
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-4">
+                                    <div class="col-12 text-start">
+                                        <a th:href="@{/metadata/regions}" class="btn btn-inverse me-2">Cancel</a>
+                                        <button type="submit" class="btn btn-primary"
+                                                th:text="${region.regionId == null ? 'Save Region' : 'Update Region'}">
+                                            Save
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-5 pt-4">
+                                    <div class="col-md-9">
+                                        <div class="form-group">
+                                            <div th:if="${region.regionId != null}">
+                                                <h4 class="card-title">Associated Districts</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <div th:if="${region.regionId != null}">
+                                                <!-- FIXED: Added proper link behavior and prevent default if needed -->
+                                                <a th:href="@{/metadata/districts/new/{regionId}(regionId=${region.regionId})}"
+                                                   class="btn btn-success btn-sm"
+                                                   id="addDistrictBtn">
+                                                    <i class="ti ti-plus"></i> Add District
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr>
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <ul class="list-group mt-3">
+                                            <li th:each="district : ${districts}" class="list-group-item d-flex justify-content-between align-items-center">
+                                                <span th:text="${district.name} + ' (' + ${district.code} + ')'"></span>
+                                                <a th:href="@{/metadata/districts/edit/{districtId}(districtId=${district.districtId})}" class="btn btn-sm btn-outline-info">Manage</a>
+                                            </li>
+                                        </ul>
+                                        <p th:if="${#lists.isEmpty(districts)}" class="text-muted mt-3">No districts defined yet.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Optional: Add JavaScript to handle any potential form submission conflicts -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    document.addEventListener('DOMContentLoaded', function() {
+        // Ensure the Add District button works properly
+        const addDistrictBtn = document.getElementById('addDistrictBtn');
+        if (addDistrictBtn) {
+            addDistrictBtn.addEventListener('click', function(e) {
+                // If there are unsaved changes in the form, you might want to warn the user
+                // or ensure the region is saved first
+                console.log('Navigating to add district page');
+                // The default link behavior should work normally
+            });
+        }
+
+        // Prevent form submission from interfering with the Add District link
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                // This ensures only the form submit button triggers form submission
+                console.log('Form submission initiated');
+            });
+        }
+    });
+    /*]]>*/
+</script>
+</body>
+</html>

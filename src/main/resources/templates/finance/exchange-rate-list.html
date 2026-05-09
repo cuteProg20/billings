@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Exchange Rate',
+      content=~{::main})}">
+<head>
+    <title>Exchange Rate</title>
+</head>
+<body>
+<div id="content">
+    <main class="container-fluid card">
+        <h1 class="mb-4">Exchange Rate</h1>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a th:href="@{/finance/exchange-rates/new}" class="btn btn-primary">
+                <i class="ti ti-plus"></i>
+                New Exchange Rate
+            </a>
+
+            <form th:action="@{/finance/exchange-rates}" method="get" class="d-flex">
+                <input type="search" name="search" th:value="${searchTerm}"
+                       class="form-control me-2" style="width: 250px;"
+                       placeholder="Search ..."/>
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </form>
+        </div>
+
+        <table class="table table-hover table-striped table-custom">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Rate (1 USD = X TZS)</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="rate, rateStat : ${rates}">
+                <td th:text="${rateStat.count}"></td>
+                <td th:text="${#numbers.formatDecimal(rate.rate, 1, 'COMMA', 2, 'POINT')}">
+                    1,000.00
+                </td>
+                <td class="text-end">
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-info dropdown-toggle"
+                                type="button"
+                                id="dropdownMenuButton1"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                            <i class="fas fa-cog"></i>
+                            Actions
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                            <li>
+                                <a class="dropdown-item"
+                                   style="color: #0b67cd"
+                                   th:href="@{/finance/exchange-rates/edit/{id}(id=${rate.rateId})}">
+                                    <i class="fas fa-edit me-2"></i>
+                                    Edit
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item"
+                                   style="color: red"
+                                   th:href="@{/finance/exchange-rates/delete/{id}(id=${rate.rateId})}"
+                                   onclick="return confirm('Are you sure you want to delete this Exchange Rate?')">
+                                    <i class="fas fa-trash-alt me-2"></i>
+                                    Delete
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+
+            <tr th:if="${rates == null or #lists.isEmpty(rates)}">
+                <td colspan="2" class="alert alert-info text-center py-4 text-muted">
+                    <i class="fas fa-info-circle fa-2x mb-2"></i>
+                    <h5 class="mb-0">No Exchange Rate found.</h5>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+</body>
+</html>

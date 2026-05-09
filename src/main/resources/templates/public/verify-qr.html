@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout_ :: html(
+          title              = 'Verify a Surveyor',
+          content            = ~{::content},
+          styles             = ~{::styles},
+          scripts            = ~{::scripts}
+      )}">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="robots" content="noindex"/>
+    <title th:text="${surveyor != null ? surveyor.fullName + ' — Verify' : 'Verify Licence'} + ' | BCLS Tanzania'">
+        Verify Licence | BCLS Tanzania
+    </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        :root {
+            --bcls-navy:       #0B1F3A;
+            --bcls-gold:       #C8952A;
+            --bcls-success:    #1A7F5A;  --bcls-success-bg: #E6F4EE;
+            --bcls-danger:     #B91C1C;  --bcls-danger-bg:  #FEE2E2;
+            --bcls-warning:    #92400E;  --bcls-warning-bg: #FEF3C7;
+        }
+        body { background:#F4F6F9; font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+        .qr-topbar { background:var(--bcls-navy); padding:.75rem 1.25rem; display:flex; align-items:center; gap:.75rem; }
+        .qr-topbar-brand { font-size:1rem; font-weight:700; color:var(--bcls-gold); letter-spacing:.04em; }
+        .qr-topbar-sub   { font-size:.72rem; color:rgba(255,255,255,.5); text-transform:uppercase; letter-spacing:.08em; }
+        .qr-wrap { flex:1; display:flex; align-items:center; justify-content:center; padding:1.5rem 1rem; }
+        .qr-card { background:#fff; border:1.5px solid #e2e8f0; border-radius:16px; padding:2rem 1.5rem; max-width:420px; width:100%; text-align:center; box-shadow:0 8px 32px rgba(11,31,58,.12); }
+        .qr-status-badge { display:inline-flex; align-items:center; gap:.45rem; padding:.5rem 1.35rem; border-radius:50px; font-size:.95rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-bottom:1.1rem; }
+        .qr-status-badge.active    { background:var(--bcls-success-bg); color:var(--bcls-success); }
+        .qr-status-badge.suspended { background:var(--bcls-danger-bg);  color:var(--bcls-danger); font-size:1.05rem; }
+        .qr-status-badge.expired   { background:var(--bcls-warning-bg); color:var(--bcls-warning); }
+        .qr-name { font-size:1.45rem; font-weight:700; color:var(--bcls-navy); margin-bottom:.2rem; }
+        .qr-reg  { font-size:.85rem; color:#718096; margin-bottom:1.4rem; }
+        .qr-detail-grid { text-align:left; border-top:1px solid #e2e8f0; padding-top:1.25rem; display:grid; gap:.9rem; }
+        .qr-detail label { font-size:.68rem; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:#718096; display:block; margin-bottom:.15rem; }
+        .qr-detail span  { font-size:.9rem; font-weight:500; color:var(--bcls-navy); }
+        .qr-footer { margin-top:1.5rem; padding-top:1rem; border-top:1px solid #e2e8f0; font-size:.73rem; color:#718096; }
+    </style>
+</head>
+<body>
+
+<!--<div class="qr-topbar">-->
+<!--    <div>-->
+<!--        <div class="qr-topbar-brand">BCLS Tanzania</div>-->
+<!--        <div class="qr-topbar-sub">Licence verification</div>-->
+<!--    </div>-->
+<!--</div>-->
+
+<th:block th:fragment="content">
+<div class="qr-wrap">
+
+    <!-- Surveyor found -->
+    <div class="qr-card" th:if="${surveyor != null}">
+
+        <!-- Status badge (TC-PA03-04: SUSPENDED = red) -->
+        <div class="qr-status-badge"
+             th:classappend="${surveyor.status.name() == 'ACTIVE'}    ? ' active'    :
+                              (${surveyor.status.name() == 'SUSPENDED'} ? ' suspended' : ' expired')">
+            <i class="fa fa-check-circle"        th:if="${surveyor.status.name() == 'ACTIVE'}"></i>
+            <i class="fa fa-ban"                 th:if="${surveyor.status.name() == 'SUSPENDED'}"></i>
+            <i class="fa fa-exclamation-triangle" th:if="${surveyor.status.name() == 'INACTIVE'}"></i>
+            <span th:text="${surveyor.status.label}">ACTIVE</span>
+        </div>
+
+        <p class="qr-name" th:text="${surveyor.fullName}">John Mwangi Doe</p>
+        <p class="qr-reg"  th:text="${surveyor.registrationNumber}">LS/2019/0042</p>
+
+        <div class="qr-detail-grid">
+            <div class="qr-detail">
+                <label>Licence type</label>
+                <!-- licenceType is the Category enum; render its label -->
+                <span th:text="${surveyor.licenceType != null ? surveyor.licenceType.label : '—'}">
+                    Fully Registered
+                </span>
+            </div>
+            <div class="qr-detail">
+                <label>Licence number</label>
+                <span th:text="${surveyor.licenseNumber ?: '—'}">LIC/2019/0042</span>
+            </div>
+            <div class="qr-detail">
+                <label>Licence expires</label>
+                <span th:text="${surveyor.expiryDate != null
+                                  ? #temporals.format(surveyor.expiryDate, 'dd MMMM yyyy')
+                                  : '—'}">31 December 2025</span>
+            </div>
+            <div class="qr-detail">
+                <label>Issuing authority</label>
+                <span>Board of Consultancy for Land Surveying, Tanzania</span>
+            </div>
+            <!-- Suspension note — only shown when SUSPENDED (TC-PA03-04) -->
+            <div class="qr-detail" th:if="${surveyor.status.name() == 'SUSPENDED' and surveyor.suspensionNote != null}">
+                <label>Suspension note</label>
+                <span style="color:var(--bcls-danger);" th:text="${surveyor.suspensionNote}">
+                    Suspended pending disciplinary review.
+                </span>
+            </div>
+        </div>
+
+        <div class="qr-footer">
+            Verified <span th:text="${#temporals.format(verifiedAt, 'dd MMM yyyy HH:mm')}">01 Jan 2025 09:00</span> UTC
+            &nbsp;·&nbsp; Scan ref: <span th:text="${scanRef}">SCN-20250101-000001</span>
+        </div>
+    </div>
+
+    <!-- Licence not found -->
+    <div class="qr-card" th:if="${surveyor == null}">
+        <div class="qr-status-badge suspended"><i class="fa fa-ban"></i> NOT FOUND</div>
+        <p class="qr-name">Unknown licence</p>
+        <!-- ✅ model attribute renamed licenceNumber → licenseNumber -->
+        <p class="qr-reg" th:text="${licenseNumber}">—</p>
+        <div class="qr-detail-grid">
+            <p class="text-muted" style="font-size:.88rem; text-align:center; padding:.5rem 0;">
+                This licence number is not in the BCLS register.
+                Contact the board if you believe this is an error.
+            </p>
+        </div>
+        <div class="qr-footer">
+            Checked <span th:text="${#temporals.format(verifiedAt, 'dd MMM yyyy HH:mm')}">01 Jan 2025 09:00</span> UTC
+        </div>
+    </div>
+
+</div>
+</th:block>
+</body>
+</html>

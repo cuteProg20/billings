@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Case Detail')}"></head>
+<body class="shell">
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+<div class="main">
+  <header th:replace="~{fragments/layout :: topbar(${case.caseNumber}, 'Case detail')}"></header>
+  <div class="content">
+    <div th:replace="~{fragments/layout :: flashes}"></div>
+
+    <!-- ── Case summary card ─────────────────────────────────────────── -->
+    <div class="row mb-4">
+      <div class="card" style="flex:2">
+        <div class="card-header">
+          <span class="card-title" th:text="${case.caseNumber}"></span>
+          <span th:replace="~{fragments/layout :: caseBadge(${case.status.name()})}"></span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Surveyor</label>
+              <div th:text="${case.surveyorFullName}"></div>
+              <small class="text-muted" th:text="${case.surveyorLicenseNumber}"></small>
+            </div>
+            <div class="form-group">
+              <label>Opened</label>
+              <div th:text="${#temporals.format(case.openedAt,'dd MMM yyyy HH:mm')}"></div>
+            </div>
+            <div class="form-group span2">
+              <label>Description</label>
+              <div th:text="${case.description}"></div>
+            </div>
+            <div class="form-group span2" th:if="${case.actionsTaken}">
+              <label>Actions Taken</label>
+              <div style="white-space:pre-line" th:text="${case.actionsTaken}"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Status transition panel ──────────────────────────────── -->
+      <div class="card" style="flex:1" th:if="${!#lists.isEmpty(allowedStatuses)}">
+        <div class="card-header"><span class="card-title">Transition Status</span></div>
+        <div class="card-body">
+          <form method="post" th:action="@{/cases/{id}/status(id=${case.disciplinaryCaseId})}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <div class="form-group">
+              <label>Move to</label>
+              <select name="targetStatus" class="w-full">
+                <option th:each="s : ${allowedStatuses}"
+                        th:value="${s}" th:text="${s}"></option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Note (optional)</label>
+              <textarea name="note" rows="3" placeholder="Add a note..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">Apply Transition</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Outcome section (CM-08) ───────────────────────────────────── -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <span class="card-title">Outcome &amp; Penalty</span>
+        <a th:href="@{/compliance/cases/{id}/outcome(id=${case.disciplinaryCaseId})}" class="btn btn-outline btn-sm">
+          <span th:text="${case.outcome != null ? 'View Outcome' : 'Record Outcome'}">Record Outcome</span>
+        </a>
+      </div>
+      <div class="card-body" th:if="${case.outcome}">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Decision</label>
+            <div><span class="badge badge-suspended" th:text="${case.outcome.decisionType}"></span></div>
+          </div>
+          <div class="form-group">
+            <label>Appeal Window Ends</label>
+            <div th:text="${case.outcome.appealWindowEnd != null ?
+                #temporals.format(case.outcome.appealWindowEnd,'dd MMM yyyy') : 'N/A'}"></div>
+          </div>
+          <div class="form-group span2" th:if="${case.outcome.penaltyDescription}">
+            <label>Penalty</label>
+            <div th:text="${case.outcome.penaltyDescription}"></div>
+          </div>
+          <div class="form-group" th:if="${case.outcome.triggersSuspension}">
+            <span class="badge badge-rejected">License suspended</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-body text-muted" th:unless="${case.outcome}">
+        No outcome recorded yet.
+      </div>
+    </div>
+
+    <!-- ── Documents ──────────────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Documents</span></div>
+      <div class="card-body">
+        <div class="table-wrap" th:if="${!#lists.isEmpty(case.attachments)}">
+          <table>
+            <thead><tr><th>File</th><th>Type</th><th>Uploaded By</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+              <tr th:each="d : ${case.attachments}">
+                <td th:text="${d.filename}"></td>
+                <td><span class="badge badge-closed" th:text="${d.fileType}"></span></td>
+                <td class="text-muted" th:text="${d.uploadedByName ?: '—'}"></td>
+                <td class="text-muted text-sm"
+                    th:text="${#temporals.format(d.uploadedAt,'dd MMM yyyy')}"></td>
+                <td><a th:href="${d.storageUrl}" target="_blank" class="btn btn-outline btn-sm">⬇ Download</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Attach document form -->
+        <div class="divider"></div>
+        <form method="post" th:action="@{/cases/{id}/documents(id=${case.disciplinaryCaseId})}"
+              th:object="${documentForm}">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Filename *</label>
+              <input type="text" th:field="*{filename}" placeholder="e.g. complaint-letter.pdf"/>
+              <span class="field-error" th:if="${#fields.hasErrors('filename')}"
+                    th:errors="*{filename}"></span>
+            </div>
+            <div class="form-group">
+              <label>File Type *</label>
+              <select th:field="*{fileType}">
+                <option value="">— Select —</option>
+                <option value="PDF">PDF</option>
+                <option value="JPEG">JPEG</option>
+                <option value="DOCX">DOCX</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div class="form-group span2">
+              <label>Storage URL *</label>
+              <input type="text" th:field="*{storageUrl}" placeholder="https://storage.bcls.go.tz/..."/>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-outline btn-sm mt-2">Attach Document</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

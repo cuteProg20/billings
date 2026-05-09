@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='User List',
+      content=~{::main})}">
+<head>
+    <title>User Directory Management</title>
+</head>
+<body>
+
+<div id="content">
+    <main  class="container-fluid card">
+    <h1 class="mb-4">System User Directory</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex gap-3 mt-4 text-start">
+            <a th:href="@{/actors/users/new/internal}" class="btn btn-primary">
+                <i class="ti ti-plus"></i>
+                Register Internal Staff
+            </a>
+            <a th:href="@{/actors/users/new/external}" class="btn btn-secondary">
+                Register External User
+            </a>
+        </div>
+        <form th:action="@{/actors/users}" method="get" class="d-flex gap-2">
+            <select name="userTypeFilter" class="form-select custom-select" style="width: 180px;">
+                <option value="" th:selected="${userTypeFilter == null}">-- All Users --</option>
+                <option value="INTERNAL" th:selected="${userTypeFilter == 'INTERNAL'}">Internal Staff</option>
+                <option value="EXTERNAL" th:selected="${userTypeFilter == 'EXTERNAL'}">External Users</option>
+            </select>
+            <input type="search" name="search" th:value="${searchTerm}"
+                   class="form-control me-2" style="width: 250px;"
+                   placeholder="Search Name, Email, or NIN..."/>
+            <button type="submit" class="btn btn-secondary">Search</button>
+        </form>
+    </div>
+    <table class="table table-striped table-hover table-bordered">
+        <thead class="table-light">
+        <tr>
+            <th>#</th>
+            <th>Full Name</th>
+            <th>NIN</th>
+            <th>Email / Phone</th>
+            <th>Designation </th>
+            <th>Reg # </th>
+            <th>Gender</th>
+            <th>Status</th>
+            <th>Roles</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="user, userStat : ${userPage.content}">
+            <td th:text="${userStat.count}"></td>
+            <td th:text="${user.firstName} + ' ' + ${user.middleName} + ' ' + ${user.lastName}">John Doe</td>
+            <td th:text="${user.nin}">123456789</td>
+            <td>
+                <div th:text="${user.email}"></div>
+                <small class="text-muted" th:text="${user.phone}"></small>
+            </td>
+            <td>
+                <div th:text="${user.designation}"></div>
+                <small class="text-muted" th:text="${user.office}">HR</small>
+            </td>
+            <td>
+                <div th:text="${user.regNumber}"></div>
+                <small class="text-muted" th:text="${user.checkNumber}">C123</small>
+            </td>
+            <td th:text="${user.gender}">M</td>
+            <td th:text="${user.accountStatus}"
+                th:classappend="${user.accountStatus == 'ACTIVE' ? 'table-success' : 'table-warning'}"></td>
+            <td>
+                <span th:if="${user.roleCount == 0}" class="badge bg-danger">None</span>
+                <span th:each="roleName : ${user.roleNames}"
+                      class="badge bg-secondary me-1" th:text="${roleName}"></span>
+            </td>
+            <td class="actions">
+                <div class="dropdown" style="display: inline-block;">
+                    <button class="btn btn-sm btn-info dropdown-toggle"
+                            type="button"
+                            th:id="${'userActionsDropdown_' + user.userId}"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                        <i class="fas fa-cog"></i> Actions
+                    </button>
+                    <ul class="dropdown-menu" th:aria-labelledby="${'userActionsDropdown_' + user.userId}">
+                        <li>
+                            <a class="dropdown-item"
+                               style="color: #0b67cd"
+                               th:href="@{/actors/users/{id}/edit(id=${user.userId})}">
+                                <i class="fas fa-edit me-2"></i>
+                                Edit
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item danger"
+                               style="color: red"
+                               th:href="@{/actors/users/{id}/delete(id=${user.userId})}"
+                               onclick="return confirm('Are you sure you want to disable this user account?')" >
+                                <i class="fas fa-trash-alt me-2"></i>
+                                Disable
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <div th:if="${userPage.totalElements == 0}" class="alert alert-warning text-center mt-3">
+        No users found matching the current search or filter criteria.
+    </div>
+
+        <div th:if="${userPage.totalPages > 0}" class="d-flex justify-content-between align-items-center mt-4">
+
+            <div class="text-muted small">
+                Showing
+                <span th:text="${userPage.totalElements == 0 ? 0 : (userPage.number * userPage.size + 1)}">1</span>
+                to
+                <span th:text="${(userPage.number + 1) * userPage.size > userPage.totalElements ? userPage.totalElements : (userPage.number + 1) * userPage.size}">10</span>
+                of <span th:text="${userPage.totalElements}">50</span> entries
+            </div>
+
+            <nav aria-label="Page navigation">
+                <ul class="pagination mb-0">
+
+                    <li class="page-item" th:classappend="${!userPage.hasPrevious()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/users(page=${userPage.number - 1}, search=${searchTerm}, userTypeFilter=${userTypeFilter})}"
+                           aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    <li class="page-item"
+                        th:each="pageNumber : ${#numbers.sequence(0, userPage.totalPages - 1)}"
+                        th:classappend="${pageNumber == userPage.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/users(page=${pageNumber}, search=${searchTerm}, userTypeFilter=${userTypeFilter})}"
+                           th:text="${pageNumber + 1}">1</a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${!userPage.hasNext()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/users(page=${userPage.number + 1}, search=${searchTerm}, userTypeFilter=${userTypeFilter})}"
+                           aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+</body>
+</html>

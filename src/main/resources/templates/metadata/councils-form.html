@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title=${council.councilId == null ? 'New Council' : 'Edit Council'},
+      content=~{::main})}">
+<body>
+<main class="container-fluid card">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card card-outline-info shadow">
+                <div class="card-header bg-info">
+                    <h4 class="mb-0 text-white" th:text="${council.councilId == null ? 'Create New Council' : 'Edit Council: ' + council.name}"></h4>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{${council.councilId == null} ? '/metadata/councils' : '/metadata/councils/' + ${council.councilId}}"
+                          th:object="${council}" method="post">
+
+                        <input type="hidden" th:field="*{councilId}" th:if="${council.councilId != null}" />
+
+                        <div class="form-body">
+                            <h5 class="card-title"><i class="fas fa-sitemap me-2"></i>Hierarchy Context</h5>
+                            <hr>
+
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <label class="form-label font-weight-bold">Parent District <span class="text-danger">*</span></label>
+
+                                    <div th:if="${parentDistrict != null}">
+                                        <input type="hidden" th:field="*{districtId}" />
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light"><i class="fas fa-lock text-muted"></i></span>
+                                            <input type="text" class="form-control bg-light" th:value="${parentDistrict.name}" readonly />
+                                        </div>
+                                    </div>
+
+                                    <div th:if="${parentDistrict == null}">
+                                        <select th:field="*{districtId}" class="form-select custom-select" required>
+                                            <option value="">-- Choose District --</option>
+                                            <option th:each="dist : ${districtList}"
+                                                    th:value="${dist.districtId}"
+                                                    th:text="${dist.name}"
+                                                    th:selected="${dist.districtId == council.districtId}"></option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h5 class="card-title"><i class="fas fa-info-circle me-2"></i>Council Information</h5>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label font-weight-bold">Council Name <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{name}" class="form-control" required placeholder="e.g. Kinondoni Municipal Council" />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label font-weight-bold">Council Code</label>
+                                    <input type="text" th:field="*{code}" class="form-control" placeholder="e.g. KMC-01" />
+                                </div>
+                            </div>
+
+                            <div class="form-actions mt-4 d-flex justify-content-end gap-2">
+                                <a th:href="${council.districtId != null} ? @{/metadata/councils(districtId=${council.districtId})} : @{/metadata/councils}"
+                                   class="btn btn-inverse">Cancel</a>
+                                <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                                    <i class="fas fa-save me-1"></i> Save Council
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow mt-4" th:if="${council.councilId != null}">
+                <div class="card-header bg-dark">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0 text-white">Wards in this Council</h4>
+                        <a th:href="@{/metadata/wards/new/{id}(id=${council.councilId})}" class="btn btn-success btn-sm">
+                            <i class="fas fa-plus"></i> Add New Ward
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle">
+                            <thead>
+                            <tr>
+                                <th style="width: 50px">#</th>
+                                <th>Ward Name</th>
+                                <th>Code</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="ward, stat : ${wards}">
+                                <td th:text="${stat.count}">1</td>
+                                <td><strong th:text="${ward.name}">Ward Name</strong></td>
+                                <td th:text="${ward.code}">CODE</td>
+                                <td class="text-end">
+                                    <a th:href="@{/metadata/wards/edit/{id}(id=${ward.wardId})}" class="btn btn-sm btn-outline-info">Manage</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(wards)}">
+                                <td colspan="4" class="text-center py-4 text-muted">No wards registered for this council.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

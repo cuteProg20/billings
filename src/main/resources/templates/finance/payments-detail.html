@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+          title=~{'Payment Details - ' + ${payment.paymentReference}},
+          content=~{::main})}">
+
+<head>
+    <title>Payment Details</title>
+</head>
+
+<body>
+<div id="content">
+    <main class="container-fluid card">
+        <div class="row mb-4">
+            <div class="col">
+                <h1 class="mb-0">Payment Details</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/payments}">Payments</a></li>
+                        <li class="breadcrumb-item active" th:text="${payment.paymentReference}">PAY-2026-00001</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0" th:text="${payment.paymentReference}">PAY-2026-00001</h4>
+                <span class="badge bg-light text-dark fs-6">PAID</span>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Payment ID</dt>
+                    <dd class="col-sm-9" th:text="${payment.paymentId}">1</dd>
+
+                    <dt class="col-sm-3">Linked Application</dt>
+                    <dd class="col-sm-9">
+                        <a th:href="@{/applications/{id}(id=${payment.applicationId})}"
+                           th:text="${payment.applicationNumber}"
+                           class="text-decoration-underline">APP-2026-00001</a>
+                    </dd>
+
+                    <dt class="col-sm-3">Amount Paid</dt>
+                    <dd class="col-sm-9">
+                        <strong class="text-success" th:text="${#numbers.formatCurrency(payment.amountTZS)}">
+                            TZS 150,000.00
+                        </strong>
+                        <span th:if="${payment.amountUSD}"
+                              class="text-muted ms-2"
+                              th:text="'(' + ${#numbers.formatCurrency(payment.amountUSD)} + ')'">
+                            (USD 65.00)
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-3">Payment Method</dt>
+                    <dd class="col-sm-9" th:text="${payment.paymentMethodDisplay}">Mobile Money</dd>
+
+                    <dt class="col-sm-3">Transaction ID</dt>
+                    <dd class="col-sm-9" th:text="${payment.transactionId ?: 'N/A'}">N/A</dd>
+
+                    <dt class="col-sm-3">Paid On</dt>
+                    <dd class="col-sm-9" th:text="${#temporals.format(payment.paidAt, 'dd MMMM yyyy HH:mm')}">
+                        08 January 2026 11:04
+                    </dd>
+
+                    <dt class="col-sm-3">Receipt Number</dt>
+                    <dd class="col-sm-9" th:text="${payment.receiptNumber ?: 'Not issued yet'}">REC-2026-001</dd>
+
+                    <dt class="col-sm-3">Paid By</dt>
+                    <dd class="col-sm-9">
+                        <div th:text="${payment.paidByName ?: 'Not specified'}">John Doe</div>
+                        <small th:if="${payment.paidByPhone}" th:text="${payment.paidByPhone}">+255 712 345 678</small>
+                    </dd>
+
+                    <dt class="col-sm-3">Recorded On</dt>
+                    <dd class="col-sm-9" th:text="${#temporals.format(payment.createdAt, 'dd-MM-yyyy HH:mm')}">
+                        08-01-2026 11:00
+                    </dd>
+
+                    <dt class="col-sm-3">Recorded By</dt>
+                    <dd class="col-sm-9" th:text="${payment.createdBy}">finance_officer</dd>
+                </dl>
+            </div>
+            <div class="card-footer text-end">
+                <a th:href="@{/payments}" class="btn btn-secondary">
+                    ← Back to Payments List
+                </a>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

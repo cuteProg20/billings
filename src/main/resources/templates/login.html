@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/assets/images/favicon.png}">
+    <title>Billing System | Login</title>
+
+    <style>
+        /* Shared Styles from Create Account */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+            color: #1e293b;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 450px; /* Slimmer than register, but same style */
+            background: #ffffff;
+            padding: 2.5rem 2rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+
+        .logo {
+            width: 110px;
+            height: auto;
+            margin-bottom: 1.2rem;
+        }
+
+        .title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.3rem;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+
+        .form-label {
+            font-size: 0.9rem;
+            color: #334155;
+            margin-bottom: 0.35rem;
+            display: block;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #cbd5e1;
+            font-size: 0.95rem;
+            transition: 0.15s;
+            background: #ffffff;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-submit {
+            width: 100%;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #fff;
+            background: #2563eb;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-submit:hover {
+            background: #1e40af;
+        }
+
+        .btn-secondary {
+            display: block;
+            width: 100%;
+            text-align: center;
+            margin-top: 1rem;
+            padding: 0.7rem;
+            font-size: 0.9rem;
+            color: #475569;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .footer a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .alert-error {
+            margin-bottom: 1rem;
+            padding: 0.8rem;
+            border-radius: 0.5rem;
+            font-size: 0.88rem;
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div style="text-align:center;">
+        <img th:src="@{/assets/images/android-chrome-192x192.png}" class="logo" alt="Logo">
+        <h2 class="title">Sign In</h2>
+        <p class="subtitle">Board of Control and Licensing of Surveyors System</p>
+    </div>
+
+    <div th:if="${param.error}" class="alert-error">
+        Invalid email or password.
+    </div>
+    <div th:if="${param.logout}" class="alert-error" style="background:#d1fae5; color:#065f46; border-color:#6ee7b7;">
+        You have been logged out.
+    </div>
+
+    <form th:action="@{/admin/login}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+        <div class="form-group">
+            <label class="form-label" for="username">Email Address</label>
+            <input type="text" id="username" name="username" class="form-input" placeholder="name@example.com" required autofocus>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Login</button>
+    </form>
+
+    <a th:href="@{/actors/users/reset-password}" class="btn-secondary">Forgot password?</a>
+
+    <div class="footer">
+        Don't have an account? <a th:href="@{/actors/users/create-account}">Create one</a>
+    </div>
+
+    <div class="footer">
+        © <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}"></span> BCLS | System.
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Open Disciplinary Case')}"></head>
+<body class="shell">
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+<div class="main">
+  <header th:replace="~{fragments/layout :: topbar('Open Case', 'New disciplinary case')}"></header>
+  <div class="content">
+    <div class="card" style="max-width:640px">
+      <div class="card-header"><span class="card-title">Case Details</span></div>
+      <div class="card-body">
+        <form method="post" th:action="@{/compliance/cases}" th:object="${disciplinaryCase}" novalidate>
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+          <div class="form-grid">
+<!--            <div class="form-group span2">-->
+<!--              <label for="surveyorId">Surveyor *</label>-->
+<!--              <input id="surveyorId" type="text" th:field="*{surveyorId}"-->
+<!--                     placeholder="Registered Surveyor"-->
+<!--                     th:classappend="${#fields.hasErrors('surveyorId')} ? 'input-error'"/>-->
+<!--              <span class="field-error" th:if="${#fields.hasErrors('surveyorId')}"-->
+<!--                    th:errors="*{surveyorId}"></span>-->
+<!--            </div>-->
+            <div class="form-group span2">
+              <label for="surveyorId">Registered Surveyor</label>
+              <select id="surveyorId" th:field="*{surveyorId}"
+                      th:classappend="${#fields.hasErrors('surveyorId')} ? 'input-error'"
+                      class="form-select">
+                <option value="" disabled selected>-- Select a Surveyor --</option>
+                <option th:each="s : ${allSurveyors}"
+                        th:value="${s.surveyorId}"
+                        th:text="${s.firstName + ' ' + s.lastName + ' (' + s.registrationNumber + ')'}">
+                </option>
+              </select>
+              <div th:if="${#fields.hasErrors('surveyorId')}" class="error-msg" th:errors="*{surveyorId}"></div>
+            </div>
+            <div class="form-group span2">
+              <label for="description">Description of Complaint *</label>
+              <textarea id="description" th:field="*{description}" rows="5"
+                        placeholder="Describe the nature of the complaint or violation..."
+                        th:classappend="${#fields.hasErrors('description')} ? 'input-error'"></textarea>
+              <span class="field-error" th:if="${#fields.hasErrors('description')}"
+                    th:errors="*{description}"></span>
+            </div>
+          </div>
+          <div class="flex mt-4">
+            <button type="submit" class="btn btn-danger">Open Case</button>
+            <a th:href="@{/compliance/cases}" class="btn btn-outline">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Number Sequences',
+      content=~{::main})}">
+
+<head>
+    <title th:text="${sequenceId}">Number Sequence</title>
+</head>
+<body>
+<div class="content">
+    <main class="container-fluid card">
+       <div class="row">
+           <div class="col-lg-12">
+               <div class="card card-outline-info">
+                   <div class="card-header">
+                       <h3 class="m-b-0 text-white">
+                           Save
+                       </h3>
+                   </div>
+
+                   <div class="card-body">
+                       <form th:action="@{/metadata/number-sequences/save}" th:object="${sequence}" method="post">
+                           <input type="hidden" th:field="*{sequenceId}"/>
+                           <div class="row">
+                               <div class="col-md-6">
+                                   <div class="form-group">
+                                       <label class="form-label">Sequence Type</label>
+                                       <select class="form-select custom-select" th:field="*{sequenceType}" required>
+                                           <option value="">Select Type</option>
+                                           <option th:each="type : ${sequenceTypes}" th:value="${type}" th:text="${type.label}"></option>
+                                       </select>
+                                   </div>
+                               </div>
+
+                               <div class="col-md-6">
+                                   <div class="form-group">
+                                       <label class="form-label">Category</label>
+                                       <select class="form-select" th:field="*{category}" required>
+                                           <option value="">Select Category</option>
+                                           <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.label}"></option>
+                                       </select>
+                                   </div>
+                               </div>
+                           </div>
+
+                           <div class="row">
+                               <div class="col-md-3">
+                                   <div class="form-group">
+                                       <label class="form-label">Prefix</label>
+                                       <input type="text" class="form-control" th:field="*{prefix}" required/>
+                                   </div>
+                               </div>
+                               <div class="col-md-3">
+                                   <div class="form-group">
+                                       <label class="form-label">Initial Number</label>
+                                       <input type="text" class="form-control" th:field="*{initialNumber}" required/>
+                                   </div>
+                               </div>
+                               <div class="col-md-3">
+                                   <div class="form-group">
+                                       <label class="form-label">Current Number</label>
+                                       <input type="text" class="form-control" th:field="*{currentNumber}" required/>
+                                   </div>
+                               </div>
+                           </div>
+
+                           <div class="row mt-4">
+                               <div class="col-12 text-start">
+                                   <a th:href="@{/metadata/number-sequences}" class="btn btn-inverse">Cancel</a>
+                                   <button type="submit" class="btn btn-primary">
+                                       Save
+                                   </button>
+                               </div>
+                           </div>
+                       </form>
+                   </div>
+               </div>
+           </div>
+       </div>
+    </main>
+</div>
+</body>
+</html>

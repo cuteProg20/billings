@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Role Management',
+      content=~{::main})}">
+
+<head>
+    <title th:text="${role?.roleId == null ? 'Create New Role' : 'Edit Role: ' + role.name}"></title>
+</head>
+
+<body>
+<div id="content">
+    <main class="container-fluid py-4">
+
+        <div class="row">
+            <div class="col-lg-12">
+
+                <div class="card">
+
+                    <!-- Card Header -->
+                    <div class="card-header bg-info ">
+                        <h4 class="mb-0 text-white"
+                            th:text="${role?.roleId == null ? 'Define New Security Role' : 'Edit Role: ' + role.name}">
+                        </h4>
+                    </div>
+
+                    <div class="card-body">
+
+                        <form id="roleForm"
+                              th:action="${role?.roleId == null} ? @{/actors/roles} : @{/actors/roles/{id}(id=${role.roleId})}"
+                              th:object="${role}"
+                              method="post">
+
+                            <!-- Hidden Role ID for Edit Mode -->
+                            <input type="hidden"
+                                   th:if="${role?.roleId != null}"
+                                   th:field="*{roleId}" />
+
+                            <!-- Role Info Section -->
+                            <h5 class="mb-3">Role Info</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Role Name:</label>
+                                    <input type="text"
+                                           th:field="*{name}"
+                                           class="form-control"
+                                           placeholder="e.g. STAFF"
+                                           required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Role Description:</label>
+                                    <input type="text"
+                                           th:field="*{description}"
+                                           class="form-control"
+                                           placeholder="e.g. Staff - Back Office" />
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- ── Permissions Section ── -->
+                            <div class="d-flex justify-content-between align-items-end mb-3">
+                                <div>
+                                    <h6 class="text-uppercase text-muted small fw-semibold mb-1 letter-spacing-1">
+                                        <i class="fa fa-lock me-1"></i> Permissions
+                                    </h6>
+                                    <p class="text-muted small mb-0">
+                                        Toggle each switch. A confirmation prompt will appear before any change is applied.
+                                    </p>
+                                </div>
+                                <a th:href="@{/actors/permissions/new}"
+                                   class="btn btn-outline-success btn-sm">
+                                    <i class="fa fa-plus me-1"></i> New Permission
+                                </a>
+                            </div>
+
+                            <!-- Search / Filter -->
+                            <div class="mb-3">
+                                <input type="text"
+                                       id="permSearch"
+                                       class="form-control form-control-sm w-50"
+                                       placeholder="Filter permissions..."
+                                       oninput="filterPermissions(this.value)" />
+                            </div>
+
+                            <!-- Summary badges -->
+                            <div class="mb-3 d-flex gap-2 flex-wrap">
+                    <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">
+                        <span id="activeCount">0</span> active
+                    </span>
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">
+                        <span id="totalCount">0</span> total
+                    </span>
+                                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill d-none" id="pendingBadge">
+                        <span id="pendingCount">0</span> pending
+                    </span>
+                            </div>
+
+                            <!-- Permissions Grid -->
+                            <div class="row g-3" id="permissionsGrid">
+                                <div th:each="permission : ${allPermissions}"
+                                     class="col-md-4 perm-col"
+                                     th:attr="data-perm-name=${permission.name}">
+
+                                    <div class="permission-card  p-3 h-100 d-flex align-items-start gap-3"
+                                         th:id="'perm-card-' + ${permission.permissionId}"
+                                         th:classappend="${selectedPermissionIds != null and selectedPermissionIds.contains(permission.permissionId)} ? 'perm-active' : ''">
+
+                                        <!-- Toggle Switch -->
+                                        <div class="form-check form-switch mt-1 mb-0 flex-shrink-0">
+                                            <input class="form-check-input perm-toggle"
+                                                   type="checkbox"
+                                                   role="switch"
+                                                   name="permissionIds"
+                                                   th:id="'perm-' + ${permission.permissionId}"
+                                                   th:value="${permission.permissionId}"
+                                                   th:checked="${selectedPermissionIds != null and selectedPermissionIds.contains(permission.permissionId)}"
+                                                   th:attr="data-perm-id=${permission.permissionId}, data-perm-name=${permission.name}"
+                                                   onchange="handlePermissionToggle(this)" />
+                                        </div>
+
+                                        <!-- Permission Info -->
+                                        <div class="flex-grow-1 min-w-0">
+                                            <label class="form-check-label fw-semibold d-block text-truncate"
+                                                   th:for="'perm-' + ${permission.permissionId}"
+                                                   th:text="${permission.name}">
+                                            </label>
+                                            <p class="text-muted small mb-0 mt-1"
+                                               th:text="${permission.description}"
+                                               th:if="${permission.description != null and !#strings.isEmpty(permission.description)}">
+                                            </p>
+                                        </div>
+
+                                        <!-- Pending indicator -->
+                                        <span class="badge bg-warning text-dark perm-pending-badge d-none"
+                                              th:id="'pending-badge-' + ${permission.permissionId}">
+                                pending
+                            </span>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="row mt-5">
+                                <div class="col-12 text-end">
+                                    <a th:href="@{/actors/roles}"
+                                       class="btn btn-secondary px-4 me-2">Cancel</a>
+                                    <button type="submit"
+                                            class="btn btn-primary px-5">
+                                        <span th:text="${role?.roleId == null ? 'Save Role' : 'Update Role'}"></span>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════
+             MODAL: Confirm Permission Toggle
+        ═══════════════════════════════════════════════ -->
+        <div class="modal fade" id="permConfirmModal" tabindex="-1" aria-labelledby="permConfirmLabel" aria-modal="true" role="dialog">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header" id="permModalHeader">
+                        <h5 class="modal-title fw-semibold" id="permConfirmLabel">Confirm Permission Change</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body py-4">
+                        <div class="d-flex align-items-start gap-3">
+                            <div id="permModalIcon" class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                                 style="width:44px;height:44px">
+                            </div>
+                            <div>
+                                <p id="permModalText" class="mb-1 fw-semibold"></p>
+                                <p id="permModalSubtext" class="text-muted small mb-0"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top bg-light">
+                        <button type="button" class="btn btn-secondary" id="permCancelBtn" data-bs-dismiss="modal">
+                            Cancel — keep as is
+                        </button>
+                        <button type="button" class="btn" id="permConfirmBtn" onclick="applyPermissionChange()">
+                            Yes, apply change
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════
+             MODAL: Confirm Save Role
+        ═══════════════════════════════════════════════ -->
+        <div class="modal fade" id="saveConfirmModal" tabindex="-1" aria-labelledby="saveConfirmLabel" aria-modal="true" role="dialog">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title fw-semibold" id="saveConfirmLabel">
+                            <i class="fa fa-save me-2"></i> Confirm Save
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body py-4">
+                        <p class="mb-2">You are about to save this role with the following changes:</p>
+                        <ul class="mb-0 small" id="saveChangesList"></ul>
+                        <p class="mt-3 text-muted small mb-0">
+                            <i class="fa fa-info-circle me-1"></i>
+                            These changes will be persisted to the database immediately.
+                        </p>
+                    </div>
+                    <div class="modal-footer border-top bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary px-4" onclick="doSubmitForm()">
+                            <i class="fa fa-check me-1"></i> Confirm &amp; Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════
+             MODAL: Confirm Delete Role
+        ═══════════════════════════════════════════════ -->
+        <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteLabel" aria-modal="true" role="dialog">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title fw-semibold" id="deleteLabel">
+                            <i class="fa fa-trash me-2"></i> Delete Role
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body py-4">
+                        <p class="mb-0">
+                            Are you sure you want to delete the role
+                            <strong id="deleteRoleName"></strong>?
+                            This action cannot be undone.
+                        </p>
+                    </div>
+                    <div class="modal-footer border-top bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form id="deleteRoleForm" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <input type="hidden" name="_method" value="delete" />
+                            <button type="submit" class="btn btn-danger px-4">
+                                <i class="fa fa-trash me-1"></i> Yes, Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+
+    /* ── State ─────────────────────────────────── */
+    const pendingChanges = {};    // permId -> { name, newValue }
+    let currentToggle = null;     // the <input> currently being confirmed
+
+    /* ── Bootstrap modal instances ─────────────── */
+    let permModal, saveModal, deleteModal;
+    document.addEventListener('DOMContentLoaded', () => {
+        permModal  = new bootstrap.Modal(document.getElementById('permConfirmModal'));
+        saveModal  = new bootstrap.Modal(document.getElementById('saveConfirmModal'));
+        deleteModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteModal'));
+
+        /* Wire delete modal: populate role name + form action */
+        document.getElementById('deleteModal').addEventListener('show.bs.modal', e => {
+            const btn = e.relatedTarget;
+            document.getElementById('deleteRoleName').textContent = btn.dataset.roleName;
+            document.getElementById('deleteRoleForm').action = `/actors/roles/${btn.dataset.roleId}`;
+        });
+
+        /* Cancel on permConfirmModal dismissal — revert toggle */
+        document.getElementById('permConfirmModal').addEventListener('hide.bs.modal', e => {
+            if (currentToggle && !currentToggle._confirmed) {
+                revertToggle(currentToggle);
+            }
+            currentToggle = null;
+        });
+
+        updateSummary();
+    });
+
+    /* ── Permission toggle handler ──────────────── */
+    function handlePermissionToggle(input) {
+        const permId   = input.dataset.permId;
+        const permName = input.dataset.permName;
+        const granting = input.checked;
+
+        currentToggle = input;
+        input._confirmed = false;
+        input.disabled = true;   // lock while confirming
+
+        /* Style the modal for grant vs revoke */
+        const header = document.getElementById('permModalHeader');
+        const icon   = document.getElementById('permModalIcon');
+        const btn    = document.getElementById('permConfirmBtn');
+
+        if (granting) {
+            header.className = 'modal-header bg-success text-white';
+            icon.style.cssText = 'width:44px;height:44px;background:#d1e7dd;color:#0f5132;font-size:20px';
+            icon.innerHTML = '<i class="fa fa-check"></i>';
+            btn.className = 'btn btn-success px-4';
+            document.getElementById('permModalText').textContent    = `Grant "${permName}"?`;
+            document.getElementById('permModalSubtext').textContent = 'This permission will be added to the role when you save.';
+        } else {
+            header.className = 'modal-header bg-danger text-white';
+            icon.style.cssText = 'width:44px;height:44px;background:#f8d7da;color:#842029;font-size:20px';
+            icon.innerHTML = '<i class="fa fa-ban"></i>';
+            btn.className = 'btn btn-danger px-4';
+            document.getElementById('permModalText').textContent    = `Revoke "${permName}"?`;
+            document.getElementById('permModalSubtext').textContent = 'This permission will be removed from the role when you save.';
+        }
+
+        permModal.show();
+    }
+
+    /* ── Apply confirmed change ─────────────────── */
+    function applyPermissionChange() {
+        if (!currentToggle) return;
+
+        const permId   = currentToggle.dataset.permId;
+        const permName = currentToggle.dataset.permName;
+        const granting = currentToggle.checked;
+
+        currentToggle._confirmed = true;
+        currentToggle.disabled = false;
+
+        /* Track pending change */
+        pendingChanges[permId] = { name: permName, value: granting };
+
+        /* Visual feedback on card */
+        const card = document.getElementById('perm-card-' + permId);
+        card.classList.toggle('perm-active', granting);
+
+        /* Show pending badge on the card */
+        const badge = document.getElementById('pending-badge-' + permId);
+        if (badge) badge.classList.remove('d-none');
+
+        updateSummary();
+        permModal.hide();
+    }
+
+    /* ── Revert toggle (user cancelled) ────────── */
+    function revertToggle(input) {
+        input.checked = !input.checked;   // flip back
+        input.disabled = false;
+        input._confirmed = false;
+    }
+
+    /* ── Update summary counts ──────────────────── */
+    function updateSummary() {
+        const all     = document.querySelectorAll('.perm-toggle');
+        const active  = document.querySelectorAll('.perm-toggle:checked').length;
+        const pending = Object.keys(pendingChanges).length;
+
+        document.getElementById('totalCount').textContent  = all.length;
+        document.getElementById('activeCount').textContent = active;
+        document.getElementById('pendingCount').textContent = pending;
+
+        const pendingBadge = document.getElementById('pendingBadge');
+        if (pending > 0) {
+            pendingBadge.classList.remove('d-none');
+            document.getElementById('changeCount').textContent = pending;
+            document.getElementById('unsavedAlert').classList.remove('d-none');
+        } else {
+            pendingBadge.classList.add('d-none');
+            document.getElementById('unsavedAlert').classList.add('d-none');
+        }
+    }
+
+    /* ── Confirm save ────────────────────────────── */
+    function confirmSave() {
+        const list = document.getElementById('saveChangesList');
+        list.innerHTML = '';
+
+        if (Object.keys(pendingChanges).length === 0) {
+            /* No permission changes — just submit the name/description */
+            const li = document.createElement('li');
+            li.textContent = 'Role name / description update only (no permission changes).';
+            list.appendChild(li);
+        } else {
+            Object.values(pendingChanges).forEach(c => {
+                const li = document.createElement('li');
+                li.innerHTML = c.value
+                    ? `<span class="text-success"><i class="fa fa-plus-circle me-1"></i>Grant:</span> ${c.name}`
+                    : `<span class="text-danger"><i class="fa fa-minus-circle me-1"></i>Revoke:</span> ${c.name}`;
+                list.appendChild(li);
+            });
+        }
+
+        saveModal.show();
+    }
+
+    /* ── Submit the actual form ─────────────────── */
+    function doSubmitForm() {
+        saveModal.hide();
+        document.getElementById('roleForm').submit();
+    }
+
+    /* ── Permission search/filter ────────────────── */
+    function filterPermissions(query) {
+        const q = query.toLowerCase().trim();
+        document.querySelectorAll('.perm-col').forEach(col => {
+            const name = (col.dataset.permName || '').toLowerCase();
+            col.style.display = (!q || name.includes(q)) ? '' : 'none';
+        });
+    }
+
+    /*]]>*/
+</script>
+
+</body>
+</html>

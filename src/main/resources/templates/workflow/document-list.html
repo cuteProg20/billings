@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Document List',
+      content=~{::main})}">
+<head>
+    <title>Document Submissions</title>
+</head>
+<body>
+<div id="content">
+    <main  class="container-fluid card">
+        <h1 class="mb-4">Defined Documents</h1>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a th:href="@{/workflows/documents/new}" class="btn btn-primary">
+                <i class="ti ti-plus"></i> New Document
+            </a>
+
+            <form th:action="@{/workflows/documents}" method="get" class="d-flex">
+                <input type="search" titile="search" th:value="${searchTerm}"
+                       class="form-control me-2" style="width: 250px;"
+                       placeholder="Search Document..."/>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+
+        <table class="table table-hover table-striped table-custom">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Document Title</th>
+                <th>Description</th>
+                <th>Type</th>
+                <th>Format</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="document,documentStat : ${documentPage.content}">
+                <td th:text="${documentStat.count}"></td>
+                <td th:text="${document.title}">Inspection Request</td>
+                <td th:text="${document.documentType}">Type</td>
+                <td th:text="${document.description}"></td>
+                <td th:text="${document.format}">Format</td>
+                <td class="actions">
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-info dropdown-toggle"
+                                type="button"
+                                id="dropdownMenuButton1"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                            <i class="fas fa-cog"></i>
+                            Actions
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                            <li>
+                                <a class="dropdown-item"
+                                   style="color: #0b67cd;"
+                                   th:href="@{/workflows/documents/{id}/edit(id=${document.documentId})}">
+                                    <i class="fas fa-edit me-2"></i>
+                                    Edit
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item danger"
+                                   style="color: #ff0000;"
+                                   th:href="@{/workflows/documents/{id}/delete(id=${document.documentId})}"
+                                   onclick="return confirm('Are you sure you want to soft-delete this document?')">
+                                    <i class="fas fas fa-trash-alt me-1"></i>
+                                    Delete
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div th:if="${documentPage.totalPages > 0}" class="d-flex justify-content-between align-items-center mt-4">
+
+            <div class="text-muted small">
+                Showing
+                <span th:text="${documentPage.totalElements == 0 ? 0 : (documentPage.number * documentPage.size + 1)}">1</span>
+                to
+                <span th:text="${(documentPage.number + 1) * documentPage.size > documentPage.totalElements ? documentPage.totalElements : (documentPage.number + 1) * documentPage.size}">10</span>
+                of <span th:text="${documentPage.totalElements}">50</span> entries
+            </div>
+
+            <nav aria-label="Page navigation">
+                <ul class="pagination mb-0">
+
+                    <li class="page-item" th:classappend="${!documentPage.hasPrevious()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/workflow/documents(page=${documentPage.number - 1}, size=${documentPage.size}, search=${searchTerm}, sort=${sortField + ',' + sortDir})}"
+                           aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    <li class="page-item"
+                        th:each="pageNumber : ${#numbers.sequence(0, documentPage.totalPages - 1)}"
+                        th:classappend="${pageNumber == documentPage.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/workflow/documents(page=${pageNumber}, size=${documentPage.size}, search=${searchTerm}, sort=${sortField + ',' + sortDir})}"
+                           th:text="${pageNumber + 1}">1</a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${!documentPage.hasNext()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/workflow/documents(page=${documentPage.number + 1}, size=${documentPage.size}, search=${searchTerm}, sort=${sortField + ',' + sortDir})}"
+                           aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+</body>
+</html>

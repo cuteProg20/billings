@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(title='Firm Registration', content=~{::main})}">
+<body>
+<main class="container-fluid card">
+    <div class="card shadow-lg border-0 mx-auto" style="max-width: 1000px;">
+        <div class="card-header bg-dark text-white p-4">
+            <h3 class="mb-0"><i class="bi bi-building me-2"></i>Surveying Firm Registration</h3>
+            <p class="mb-0 opacity-75">Register your local or foreign consulting firm in the professional database.</p>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <form th:action="@{/register}" th:object="${surveyor}" method="post" enctype="multipart/form-data" id="firmRegForm" novalidate>
+                <input type="hidden" name="entityType" value="FIRM"/>
+
+                <div class="mb-5">
+                    <h5 class="text-dark border-bottom pb-2 mb-4">01. Firm Type</h5>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold required">Select Firm Type</label>
+                            <select name="firmType" class="form-select form-select-lg border-dark" id="firmTypeSelect" required onchange="updateFirmFlow()">
+                                <option value="" selected disabled>-- Select Firm Origin --</option>
+                                <option value="LOCAL">LOCAL (Tanzanian Registered)</option>
+                                <option value="FOREIGN">FOREIGN (International Entity)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="companyInfoSection" class="mb-5 d-none">
+                    <h5 class="text-dark border-bottom pb-2 mb-4">02. Company Information</h5>
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <label class="form-label required fw-semibold">Firm Name</label>
+                            <input type="text" th:field="*{firmName}" class="form-control" required placeholder="Full legal name of the entity"/>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label required fw-semibold">Tax ID (TIN)</label>
+                            <input type="text" th:field="*{tin}" class="form-control" required placeholder="TIN Number"/>
+                            <small class="text-muted d-none" id="foreignTinNote">In-country TIN (if issued)</small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label required fw-semibold">Business License Number</label>
+                            <input type="text" th:field="*{businessLicense}" class="form-control" required/>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label required fw-semibold">Contact Email Address</label>
+                            <input type="email" th:field="*{email}" class="form-control" required/>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label required fw-semibold">Contact Phone Number</label>
+                            <input type="text" th:field="*{phone}" class="form-control" required/>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="locationSection" class="mb-5 d-none">
+                    <h5 class="text-dark border-bottom pb-2 mb-4">03. Physical Address</h5>
+                    <div class="row g-4">
+                        <div class="col-md-8">
+                            <label class="form-label required fw-semibold">Street Address / Postal Address</label>
+                            <input type="text" th:field="*{postalAddress}" class="form-control" required placeholder="E.g., Street Name, City"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label required fw-semibold">Plot Number</label>
+                            <input type="text" th:field="*{plotNumber}" class="form-control" required/>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="firmDocumentSection" class="mb-5 d-none">
+                    <h5 class="text-dark border-bottom pb-2 mb-4">04. Mandatory Attachments (PDF)</h5>
+                    <div class="row">
+                        <div class="col-md-7">
+                            <label class="form-label fw-bold">Select PDF Files</label>
+                            <input type="file" name="files" multiple class="form-control form-control-lg mb-2" required id="firmFileInput" />
+                            <div class="alert alert-warning p-2 small">
+                                <i class="bi bi-info-circle me-1"></i> Ensure all scanned documents are clearly legible.
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="p-4 bg-light border-start border-4 border-dark rounded shadow-sm">
+                                <h6 class="fw-bold mb-3"><i class="bi bi-journal-check me-2"></i>Required Checklist:</h6>
+                                <ul id="firmDocChecklist" class="small mb-0 text-muted list-unstyled">
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5 d-none" id="firmSubmitSection">
+                    <hr class="mb-4">
+                    <button type="submit" class="btn btn-dark btn-lg px-5 py-3 shadow">
+                        Submit Firm Registration <i class="bi bi-shield-check ms-2"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function updateFirmFlow() {
+            const firmType = document.getElementById('firmTypeSelect').value;
+
+            // Show sections
+            document.getElementById('companyInfoSection').classList.remove('d-none');
+            document.getElementById('locationSection').classList.remove('d-none');
+            document.getElementById('firmDocumentSection').classList.remove('d-none');
+            document.getElementById('firmSubmitSection').classList.remove('d-none');
+
+            // Toggle specific labels/notes
+            const isForeign = (firmType === 'FOREIGN');
+            document.getElementById('foreignTinNote').classList.toggle('d-none', !isForeign);
+
+            updateFirmChecklist(firmType);
+        }
+
+        function updateFirmChecklist(firmType) {
+            const checklist = document.getElementById('firmDocChecklist');
+            let items = [];
+
+            if (firmType === 'LOCAL') {
+                items = [
+                    'Certificate of Incorporation (PDF)',
+                    'Company Profile (PDF)',
+                    'Current CR12 / BR-8 or equivalent'
+                ];
+            } else if (firmType === 'FOREIGN') {
+                items = [
+                    'Foreign Registration Certificate (Certified Copy)',
+                    'TIC Certificate of Incentives OR Permit',
+                    'Memorandum & Articles of Association (Authenticated)',
+                    'Proof of Local Representative / Agent'
+                ];
+            }
+
+            checklist.innerHTML = items.map(item => `<li>${item}</li>`).join('');
+        }
+
+        // Final form validation
+        document.getElementById('firmRegForm').onsubmit = function() {
+            const inputs = this.querySelectorAll('input[required], select[required]');
+            let isValid = true;
+
+            inputs.forEach(input => {
+                if (input.offsetParent !== null && !input.checkValidity()) {
+                    input.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    input.classList.remove('is-invalid');
+                }
+            });
+
+            if (!isValid) {
+                const firstInvalid = this.querySelector('.is-invalid');
+                if (firstInvalid) {
+                    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstInvalid.focus();
+                }
+                return false;
+            }
+            return true;
+        };
+    </script>
+</main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+          title='CPD Activity List',
+          content=~{::main}
+      )}">
+<head>
+  <title th:text="${a.activityTitle == null ? 'View CPD Activity' : 'Edit Activity: ' + a.activityTitle}"></title>
+</head>
+<body>
+<main class="container-fluid card py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <span class="text-muted text-sm" th:text="${activities.totalElements} + ' records'"></span>
+    <a th:href="@{/cpd/activities/new(surveyorId=${surveyorId})}" class="btn btn-primary">+ Submit</a>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+        <tr>
+          <th>Activity</th>
+          <th>Provider</th>
+          <th>Points</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Reviewed By</th>
+          <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="a : ${activities}">
+          <td><strong th:text="${a.activityTitle != null ? a.activityTitle : 'Untitled Activity'}"></strong></td>
+          <td class="text-muted" th:text="${a.provider != null ? a.provider : '—'}"></td>
+          <td><strong th:text="${a.points != null ? a.points : '0'}"></strong></td>
+          <td th:text="${a.activityDate != null ? #temporals.format(a.activityDate,'dd MMM yyyy') : '—'}"></td>
+          <td>
+            <span th:if="${a.approvalStatus != null}" th:replace="~{fragments/layout :: cpdBadge(${a.approvalStatus.name()})}"></span>
+            <span th:if="${a.approvalStatus == null}" class="badge bg-secondary">PENDING</span>
+          </td>
+          <td class="text-muted text-sm" th:text="${a.approvedByName != null ? a.approvedByName : '—'}"></td>
+          <td>
+            <a th:href="@{/cpd/activities/{sid}/{id}(sid=${surveyorId},id=${a.cpdRecordId})}"
+               class="btn btn-outline btn-sm">View</a>
+          </td>
+        </tr>
+        <tr th:if="${activities == null or activities.isEmpty()}">
+          <td colspan="7" class="empty-state">No activities found.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

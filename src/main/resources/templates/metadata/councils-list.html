@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Manage Councils',
+      content=~{::main})}">
+<body>
+<main class="container-fluid card">
+    <div class="row page-titles">
+        <div class="col-md-12">
+            <h3 class="text-themecolor">Council Management</h3>
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/metadata/districts}">Districts</a></li>
+                <li class="breadcrumb-item active">Councils</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex gap-2">
+                    <a th:href="${parentDistrictId != null} ? @{/metadata/councils/new/{id}(id=${parentDistrictId})} : @{/metadata/councils/new}"
+                       class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-1"></i> Create New Council
+                    </a>
+                    <a th:href="@{/metadata/districts}" class="btn btn-outline-secondary" th:if="${parentDistrictId != null}">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Districts
+                    </a>
+                </div>
+
+                <form th:action="@{/metadata/councils}" method="get" class="d-flex">
+                    <input type="hidden" name="districtId" th:value="${parentDistrictId}" th:if="${parentDistrictId != null}"/>
+                    <div class="input-group">
+                        <input type="search" name="search" th:value="${searchTerm}" class="form-control" placeholder="Search councils..."/>
+                        <button type="submit" class="btn btn-secondary">Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Council Name</th>
+                        <th>Code</th>
+                        <th th:if="${parentDistrictId == null}">District</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="council, councilStat : ${councils}">
+                        <td th:text="${councilStat.count}"></td>
+                        <td><strong th:text="${council.name}">Name</strong></td>
+                        <td th:text="${council.code}">CODE</td>
+                        <td th:if="${parentDistrictId == null}" th:text="${council.districtName}">District</td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-info dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-cog"></i> Actions
+                                </button>
+                                <ul class="dropdown-menu shadow">
+                                    <li><a class="dropdown-item" th:href="@{/metadata/councils/edit/{id}(id=${council.councilId})}">
+                                        <i class="fas fa-edit me-2 text-primary"></i> Edit</a>
+                                    </li>
+                                    <li><a class="dropdown-item" th:href="@{/metadata/councils/{id}/view(id=${council.councilId})}">
+                                        <i class="fas fa-eye me-2 text-success"></i> View Details</a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" th:href="@{/metadata/councils/{id}/delete(id=${council.councilId})}"
+                                           onclick="return confirm('Delete this council?')">
+                                        <i class="fas fa-trash-alt me-2"></i> Delete</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(councils)}">
+                        <td colspan="4" class="text-center py-5 text-muted">No councils found.</td>
+                    </tr>
+                    </tbody>
+                </table>
+
+                <div th:if="${councilPage.totalPages > 0}" class="d-flex justify-content-between align-items-center mt-4">
+
+                    <div class="text-muted small">
+                        Showing
+                        <span th:text="${councilPage.totalElements == 0 ? 0 : (councilPage.number * councilPage.size + 1)}">1</span>
+                        to
+                        <span th:text="${(councilPage.number + 1) * councilPage.size > councilPage.totalElements ? councilPage.totalElements : (councilPage.number + 1) * councilPage.size}">10</span>
+                        of <span th:text="${councilPage.totalElements}">50</span> entries
+                    </div>
+
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination mb-0">
+
+                            <li class="page-item" th:classappend="${!councilPage.hasPrevious()} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/metadata/councils(page=${councilPage.number}, size=${councilPage.size}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword}, districtId=${parentDistrictId})}"
+                                   aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+
+                            <li class="page-item"
+                                th:each="i : ${#numbers.sequence(0, councilPage.totalPages - 1)}"
+                                th:classappend="${i == councilPage.number} ? 'active'">
+                                <a class="page-link"
+                                   th:href="@{/metadata/councils(page=${i + 1}, size=${councilPage.size}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword}, districtId=${parentDistrictId})}"
+                                   th:text="${i + 1}">1</a>
+                            </li>
+
+                            <li class="page-item" th:classappend="${!councilPage.hasNext()} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/metadata/councils(page=${councilPage.number + 2}, size=${councilPage.size}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword}, districtId=${parentDistrictId})}"
+                                   aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

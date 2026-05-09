@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Submit CPD Activity',
+      content=~{::main})}">
+
+<body>
+<main th:fragment="main" class="container-fluid card p-3">
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="card-outline-info shadow-sm rounded-3">
+        <div class="card-header  text-white">
+          <h4 class="m-b-0 text-white">
+            CPD Activity Details
+          </h4>
+        </div>
+
+        <div class="card-body">
+          <form method="post" th:action="@{/cpd/activities}"
+                th:object="${cpdRecord}" novalidate>
+
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <input type="hidden" th:field="*{surveyorId}"/>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-4">
+                  <label for="activityTitle">Activity Title</label>
+
+                  <input id="activityTitle" type="text"
+                         class="form-control"
+                         th:field="*{activityTitle}"
+                         placeholder="e.g. GIS Advanced Workshop"
+                         th:classappend="${#fields.hasErrors('activityTitle')} ? ' input-error' : ''"
+                         required/>
+
+                  <span class="field-error"
+                        th:if="${#fields.hasErrors('activityTitle')}"
+                        th:errors="*{activityTitle}"></span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-4">
+                  <label for="provider">Provider / Organiser</label>
+                  <input id="provider" type="text" th:field="*{provider}"
+                         class="form-control"
+                         placeholder="e.g. ARDHI University"/>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-4">
+                <div class="mb-4">
+                  <label for="points">CPD Points *</label>
+                  <input id="points" type="number" th:field="*{points}" min="1"
+                         placeholder="e.g. 5"
+                         class="form-control"
+                         th:classappend="${#fields.hasErrors('points')} ? 'input-error'"/>
+                  <span class="field-error" th:if="${#fields.hasErrors('points')}"
+                        th:errors="*{points}"></span>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="mb-4">
+                  <label for="activityDate">Activity Date *</label>
+                  <input id="activityDate" type="date"
+                         class="form-control"
+                         th:field="*{activityDate}"
+                         th:classappend="${#fields.hasErrors('activityDate')} ? 'input-error'"/>
+                  <span class="field-error" th:if="${#fields.hasErrors('activityDate')}"
+                        th:errors="*{activityDate}"></span>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="mb-4">
+                  <label for="evidenceUrl">Supporting Document URL *</label>
+                  <input id="evidenceUrl" type="text" th:field="*{evidenceUrl}"
+                         class="form-control"
+                         placeholder="https://storage.bcls.go.tz/evidence/..."
+                         th:classappend="${#fields.hasErrors('evidenceUrl')} ? 'input-error'"/>
+                  <span class="field-error" th:if="${#fields.hasErrors('evidenceUrl')}"
+                        th:errors="*{evidenceUrl}"></span>
+                  <small class="text-muted">Required — a supporting document must accompany every submission.</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-12 text-start">
+                <button type="submit" class="btn btn-primary">
+                  Save
+                </button>
+                <a th:href="@{/cpd/activities/{id}(id=${surveyorId})}" class="btn btn-inverse me-2">Cancel</a>
+              </div>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

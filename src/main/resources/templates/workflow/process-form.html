@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Add Process',
+      content=~{::main})}">
+<head>
+    <title th:text="${process.processId == null ? 'Create Process Definition' : 'Edit Process Definition'}"></title>
+</head>
+<body>
+
+<div id="content">
+    <main  class="container-fluid card">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card card-outline-info">
+                <div class="card-header">
+                    <h3 class="m-b-0 text-white" th:text="${process.processId == null ? 'New Workflow Process' : 'Edit Process: ' + process.name}"></h3>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{${process.processId == null} ? '/workflows/processes' : '/workflows/processes/' + ${process.processId}}"
+                          th:object="${process}" method="post">
+                        <div class="form-body">
+                            <h4 class="card-title">Process Flow Info</h4>
+                            <hr>
+
+                            <div class="row p-t-20">
+                                <div class="col-md-6">
+                                        <input type="hidden" th:field="*{processId}" th:if="${process.processId != null}" />
+                                        <div class="form-group">
+                                            <label for="name" class="form-label">Process Name (Unique Identifier):</label>
+                                            <input type="text" id="name" th:field="*{name}" class="form-control" required placeholder="e.g., RES_PERMIT_FLOW" />
+                                        </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="displayName">Display Name:</label>
+                                        <input type="text" id="displayName" th:field="*{displayName}" class="form-control" required placeholder="e.g., Residential Permit Application" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-4">
+                                <div class="col-12 text-start">
+                                    <a th:href="@{/workflows/processes}" class="btn btn-inverse me-2">Cancel</a>
+                                    <button type="submit" class="btn btn-primary"
+                                            th:text="${process.processId == null ? 'Save Process' : 'Update Process'}">
+                                        Save
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    </main>
+</div>
+
+</body>
+</html>

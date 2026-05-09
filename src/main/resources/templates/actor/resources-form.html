@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/base :: layout(~{::title}, ~{::#content})}"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${resource.resourceId == null ? 'Create New Resource' : 'Edit Resource'}"></title>
+    <style>
+        .invalid-feedback { color: #dc3545; display: block; font-size: 0.875em; margin-top: 0.25rem; }
+    </style>
+</head>
+<body>
+
+<div id="content">
+
+    <div class="card shadow-lg mx-auto" style="max-width: 600px;">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0" th:text="${resource.resourceId == null ? 'New System Resource' : 'Edit Resource: ' + resource.name}"></h4>
+        </div>
+
+        <div class="card-body">
+            <div th:if="${errorMessage}" class="alert alert-danger" role="alert">[[${errorMessage}]]</div>
+
+            <form th:action="@{/admin/resources}" th:object="${resource}" method="post">
+
+                <input type="hidden" th:field="*{resourceId}" th:if="${resource.resourceId != null}" />
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Resource Name (e.g., VIEW_DASHBOARD):</label>
+                    <input type="text" id="name" th:field="*{name}" class="form-control" required placeholder="Unique Code for Permission" />
+                    <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="invalid-feedback d-block"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description">Description:</label>
+                    <textarea id="description" th:field="*{description}" class="form-control" rows="3" placeholder="Description of the permission/resource"></textarea>
+                    <div th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="invalid-feedback d-block"></div>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a th:href="@{/admin/resources}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary" th:text="${resource.resourceId == null ? 'Save Resource' : 'Update Resource'}">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

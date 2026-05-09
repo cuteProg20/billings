@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Catalogue Form',
+      content=~{::main})}">
+<head>
+    <title th:text="${catalogue.code == null ? 'Create New Catalogue' : 'Edit Catalogue: ' + catalogue.code}"></title>
+</head>
+<body>
+
+<div id="content">
+    <main  class="container-fluid card">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card card-outline-info">
+                    <div class="card-header">
+                        <h3 class="m-b-0 text-white" th:text="${catalogue.code == null ? 'Create New Service Catalogue' : 'Edit Catalogue: ' + catalogue.code}"></h3>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{${catalogue.code == null} ? '/metadata/catalogues' : '/metadata/catalogues/' + ${catalogue.code}}"
+                              th:object="${catalogue}" method="post">
+                                <div class="form-body">
+                                    <h4 class="card-title">Catalogue Info</h4>
+                                    <hr>
+
+                                    <div class="row p-t-20">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <input type="hidden" th:field="*{code}" th:if="${catalogue.code != null}" />
+                                                <label for="code" class="form-label">Catalogue Code (PK):</label>
+                                                <input type="text" id="code" th:field="*{code}" class="form-control" required
+                                                       th:disabled="${catalogue.code != null}"
+                                                       placeholder="e.g., PERMIT_APPS" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="name" class="form-label">Catalogue Name:</label>
+                                                <input type="text" id="name" th:field="*{name}" class="form-control" required placeholder="e.g., Permitting Services" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row p-t-20">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="description" class="form-label">Description:</label>
+                                                <input type="text" id="description" th:field="*{description}" class="form-control" placeholder="Brief description of the services in this group" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="status" class="form-label">Status (Yes/No):</label>
+                                                <select id="status" th:field="*{status}" class="form-control custom-select"  data-placeholder="-- Select Status --" tabindex="1" required>
+                                                    <option th:value="Yes" th:text="Yes">Yes</option>
+                                                    <option th:value="No" th:text="No">No</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-4">
+                                        <div class="col-12 text-start">
+                                            <a th:href="@{/metadata/catalogues}" class="btn btn-inverse me-2">Cancel</a>
+                                            <button type="submit" class="btn btn-primary" th:text="${catalogue.code == null ? 'Save Catalogue' : 'Update Catalogue'}">
+                                                Save
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

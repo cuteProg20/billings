@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+          title='Add Permission',
+          content=~{::main})}">
+<head>
+    <style>
+        .permission-header h4 {
+            font-weight: 600;
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+            display: block;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.875rem 1rem;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            background-color: white;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #4361ee;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+            outline: none;
+        }
+
+        .btn {
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: #4361ee;
+            color: white;
+            border-color: #4361ee;
+        }
+
+        .btn-primary:hover {
+            background-color: #3a56d4;
+            border-color: #3a56d4;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+    </style>
+</head>
+<body>
+<div id="content">
+    <main class="container-fluid card">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card card-outline-info">
+                    <div class="card-header">
+                        <h3 class="m-b-0 text-white">Permission Form</h3>
+                    </div>
+                    <div class="card-body">
+
+                        <!-- PERMISSION FORM -->
+                        <form th:action="${permission.permissionId == null} ? @{/actors/permissions} : @{/actors/permissions/{id}(id=${permission.permissionId})}"
+                              th:object="${permission}" method="post" id="permissionForm">
+
+                            <div class="form-body">
+                                <h4 class="card-title">Permission Info</h4>
+                                <hr>
+
+                                <div class="row p-t-20">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <input type="hidden" th:field="*{permissionId}"
+                                                   th:if="${permission.permissionId != null}" />
+                                            <div class="mb-3">
+                                                <label for="name" class="control-label">Permission Name (Unique Identifier):</label>
+                                                <input type="text" id="name" th:field="*{name}" class="form-control"
+                                                       required placeholder="e.g., CAN_VIEW_INVOICE" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6" th:if="${permission.permissionId == null}">
+                                        <div class="form-group mb-4 pt-2">
+                                            <label for="roleIdToAssign" class="form-label">
+                                                Link to Role upon Creation:
+                                                <i class="text-primary">Initial Role Assignment (Optional)</i>
+                                            </label>
+
+                                            <select name="roleIdToAssign" id="roleIdToAssign" class="form-control custom-select">
+                                                <option value="">-- Do not assign a role yet --</option>
+                                                <option th:each="role : ${allRoles}"
+                                                        th:value="${role.roleId}"
+                                                        th:text="${role.name} + ' (ID: ' + ${role.roleId} + ')'">ADMIN</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- ASSIGN / UNASSIGN SECTION -->
+                        <div th:if="${permission.permissionId != null}">
+                            <h5 class="mt-4 border-top pt-3">Assign/Unassign Roles</h5>
+
+                            <p class="mb-3">
+                                <strong>Assigned To:</strong>
+                                <span th:if="${permission.roleCount == 0}" class="badge bg-danger ms-2">No Roles Assigned.</span>
+                                <span th:each="roleName : ${permission.roleNames}" class="me-2">
+                                    <span class="badge bg-info text-dark" th:text="${roleName}"></span>
+                                </span>
+                            </p>
+
+                            <form th:action="@{/actors/permissions/{permissionId}/roles/add(permissionId=${permission.permissionId})}"
+                                  method="post"
+                                  class="d-flex align-items-center p-3 border rounded bg-light">
+
+                                <label for="roleId" class="me-2 text-dark">Link to Role:</label>
+
+                                <select name="roleId" id="roleId" class="form-select me-2" required>
+                                    <option value="">-- Select Role to Assign --</option>
+                                    <option th:each="role : ${allRoles}"
+                                            th:value="${role.roleId}"
+                                            th:text="${role.name} + ' (ID: ' + ${role.roleId} + ')'">ADMIN</option>
+                                </select>
+
+                                <button type="submit" class="btn btn-sm btn-outline-success" style="width: 150px;">Assign Role</button>
+                            </form>
+                        </div>
+
+                        <!-- ✅ MOVED BUTTONS TO BOTTOM -->
+                        <div class="row mt-4">
+                            <div class="col-12 text-start">
+                                <a th:href="@{/actors/permissions}" class="btn btn-inverse">Cancel</a>
+                                <button type="submit" form="permissionForm" class="btn btn-primary"
+                                        th:text="${permission.permissionId == null ? 'Save Permission' : 'Update Permission Details'}">
+                                    Save
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

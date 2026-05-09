@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Registration',
+      content=~{::main})}">
+<head>
+    <title>Registration</title>
+</head>
+<body>
+<main class="container-fluid">
+    <h1>Registrations</h1>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-primary text-white" id="openNewRegistrationModal"
+               data-bs-toggle="modal" data-bs-target="#registrationTypeModal">
+                <i class="ti ti-plus"></i> New Registration
+            </a>
+        </div>
+
+        <form th:action="@{/workflows/registrations}" method="get" class="d-flex gap-2">
+            <input type="search" name="search" th:value="${searchTerm}"
+                   class="form-control me-2" style="width: 250px;"
+                   placeholder="Search Registration Number..."/>
+            <button type="submit" class="btn btn-secondary">Search</button>
+        </form>
+    </div>
+
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">Individual</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Firms</button>
+        </li>
+    </ul>
+
+    <div class="tab-content p-3 border-top-0 rounded-bottom shadow-sm" id="myTabContent">
+
+        <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Reg Number</th>
+                        <th>Full Name</th>
+                        <th>NIDA / ID</th>
+                        <th>Contact</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>#IND-001</td>
+                        <td>
+                            <div class="fw-bold">John Doe</div>
+                            <small class="text-muted">Male</small>
+                        </td>
+                        <td>19901010-11111-00001-11</td>
+                        <td>
+                            <div>0755 123 456</div>
+                            <small class="text-muted">john@example.com</small>
+                        </td>
+                        <td><span class="badge bg-success">Active</span></td>
+                        <td class="action">
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-primary dropdown-toggle"
+                                        type="button" id="dropdownMenuButton1"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                    <i class="fas fa-cog"></i>
+                                    Actions
+                                </button>
+                                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                                    <li>
+                                        <a class="dropdown-item"
+                                        style="color: #0b67cd;">
+                                            <i class="fas fa-eye"></i>
+                                            Details
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                        style="color: #1e7e34;">
+                                            <i class="fas fa-edit"></i>
+                                            Edit
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                        style="color: #ff0000;">
+                                            <i class="fas fa-trash-alt"></i>
+                                            Withdraw
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="sweetalert showSweetAlert visible" data-sweetalert="show"
+             data-has-cancel-button="true" data-allow-outside-click="false"
+             data-animation="pop" data-timer="null"
+             style="display: none;">
+            <div class="sa-icon sa-success animate" style="display: none;">
+                <span class="sa-line sa-tip animateSuccessTip"></span>
+                <span class="sa-line sa-long animateSuccessLong"></span>
+                <div class="sa-placeholder"></div>
+                <div class="sa-fix"></div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Firm ID</th>
+                        <th>Company Details</th>
+                        <th>TIN Number</th>
+                        <th>Director / Contact</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>#FRM-882</td>
+                        <td>
+                            <div class="fw-bold">Tech Solutions Ltd</div>
+                            <small class="text-muted">Est. 2021</small>
+                        </td>
+                        <td>101-222-333</td>
+                        <td>Mr. Juma Kaseja</td>
+                        <td><span class="badge bg-warning text-dark">Pending</span></td>
+                        <td class="action">
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-primary dropdown-toggle"
+                                        type="button" id="dropdownMenuButton1"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                    <i class="fas fa-cog"></i>
+                                    Actions
+                                </button>
+                                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                                    <li>
+                                        <a class="dropdown-item"
+                                           style="color: #0b67cd;">
+                                            <i class="fas fa-eye"></i>
+                                            Details
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           style="color: #1e7e34;">
+                                            <i class="fas fa-edit"></i>
+                                            Edit
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           style="color: #ff0000;">
+                                            <i class="fas fa-trash-alt"></i>
+                                            Withdraw
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="registrationTypeModal" tabindex="-1" aria-labelledby="registrationTypeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg"> <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fs-4" id="registrationTypeModalLabel">Select Registration Type</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-muted mb-4">Please select the category of registration you wish to proceed with:</p>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="card border-primary-hover shadow-sm">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-4 col-sm-2 text-center border-end">
+                                        <div class="display-4 text-primary">
+                                            <i class="ti ti-user"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-8 col-sm-10 ps-4">
+                                        <h3 class="card-title">Individual Registration</h3>
+                                        <hr>
+                                        <p class="card-text small mb-2">
+                                            You are about to start Online Application for Registration as <strong>Individual Surveyor</strong> . Please, follow each step and submit your application.
+                                            BCLS will process your application and send you feed back. You are Welcome!
+                                        </p>
+                                        <a th:href="@{/actors/surveyors/register/individual}" class="btn btn-primary btn-sm">
+                                            Register Individual
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="card border-primary shadow-sm">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-4 col-sm-2 text-center border-end">
+                                        <div class="display-4 text-primary">
+                                            <i class="fas fa-building"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-8 col-sm-10 ps-4">
+                                        <h3 class="card-title">Firm Registration</h3>
+                                        <hr>
+                                        <p class="card-text small mb-2">
+                                            You are about to start Online Application for Registration as <strong>Surveyor Firm </strong> Please, follow each step and submit your application. BCLS will process your application and send you feed back.
+                                            Register a company or organization. Requires TIN, BRELA cert, and Director info. You are Welcome!
+                                        </p>
+                                        <a th:href="@{/actors/surveyors/register/firm}" class="btn btn-inverse btn-sm">
+                                            Register Firm
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

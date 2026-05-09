@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Internal Staff',
+      content=~{::main})}">
+<head>
+    <title>Register Internal Staff</title>
+</head>
+<body>
+    <main  class="container-fluid card">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card card-outline-info">
+                    <div class="card-header">
+                        <h4 class="mb-0 text-white">
+                            New Internal Staff Registration
+                        </h4>
+                    </div>
+
+                    <div class="card-body">
+                        <form th:action="@{/actors/users}" th:object="${user}" method="post">
+                            <div class="form-body">
+                                <h4 class="card-title">Internal User Info</h4>
+                                <hr>
+
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="firstName" class="form-label">First Name:</label>
+                                            <input type="text" id="firstName" th:field="*{firstName}" class="form-control" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="lastName" class="form-label">Last Name:</label>
+                                            <input type="text" id="lastName" th:field="*{lastName}" class="form-control" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="middleName" class="form-label">Middle Name:</label>
+                                            <input type="text" id="middleName" th:field="*{middleName}" class="form-control"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="gender" class="form-label">Gender:</label>
+                                            <select id="gender" th:field="*{gender}" class="form-control custom-select"
+                                                    required>
+                                                <option value="">-- Select Gender --</option>
+                                                <option value="MALE" th:selected="${gender} == 'MALE'">Male</option>
+                                                <option value="FEMALE" th:selected="${gender} == 'FEMALE'">Female</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h4 class="box-title m-t-40">Contact</h4>
+                                <hr>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="phone" class="form-label">Phone Number:</label>
+                                            <input type="text" id="phone" th:field="*{phone}" class="form-control"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="email" class="form-label">Primary Email:</label>
+                                            <input type="email" id="email" th:field="*{email}" class="form-control" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="communicationEmail" class="form-label">Communication Email (Optional):</label>
+                                            <input type="email" id="communicationEmail" th:field="*{communicationEmail}" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h4 class="box-title m-t-40">Staff Details</h4>
+                                <hr>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="designation" class="form-label">Designation:</label>
+                                            <input type="text" id="designation" th:field="*{designation}" class="form-control" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="office" class="form-label">Office:</label>
+                                            <input type="text" id="office" th:field="*{office}" class="form-control" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="regNumber" class="form-label">Registration Number:</label>
+                                            <input type="text" id="regNumber" th:field="*{regNumber}" class="form-control"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="checkNumber" class="form-label">Check Number:</label>
+                                            <input type="text" id="checkNumber" th:field="*{checkNumber}" class="form-control" data-internal-field="true" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <h4 class="box-title m-t-40">Role Assignment</h4>
+                                <hr>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="roleId" class="form-label">Primary Role:</label>
+                                            <select name="roleId" id="roleId" class="form-control custom-select" required>
+                                                <option value="">-- Select Role --</option>
+                                                <option th:each="role : ${allRoles}"
+                                                        th:value="${role.roleId}"
+                                                        th:text="${role.name}"></option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-4">
+                                    <div class="col-12 text-start">
+                                        <a th:href="@{/actors/users}" class="btn btn-inverse">Cancel</a>
+                                        <button type="submit" class="btn btn-primary"
+                                                th:text="${user.userId == null ? 'Register User' : 'Update Profile'}">Register Internal Staff</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

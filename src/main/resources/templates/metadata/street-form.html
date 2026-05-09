@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title=${street.streetId == null ? 'New Street' : 'Edit Street'},
+      content=~{::main})}">
+<body>
+<main class="container-fluid card">
+    <div class="card card-outline-info shadow">
+        <div class="card-header bg-info">
+            <h4 class="mb-0 text-white" th:text="${street.streetId == null ? 'Create New Street' : 'Edit Street: ' + street.name}"></h4>
+        </div>
+        <div class="card-body">
+            <form th:object="${street}" th:action="*{streetId == null} ? @{/metadata/streets} : @{/metadata/streets/{id}(id=*{streetId})}" method="post">
+                <input type="hidden" th:field="*{streetId}" />
+
+                <div class="form-body">
+                    <h5 class="card-title"><i class="fas fa-sitemap me-2"></i>Hierarchy Context</h5>
+                    <hr>
+
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <label class="form-label font-weight-bold required">Parent Ward</label>
+
+                            <div th:if="${parentWard != null or street.wardId != null}">
+                                <input type="hidden" th:field="*{wardId}" />
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-lock text-muted"></i></span>
+                                    <input type="text" class="form-control bg-light"
+                                           th:value="${parentWard != null ? parentWard.name : street.wardName}" readonly />
+                                </div>
+                            </div>
+
+                            <div th:if="${parentWard == null and street.wardId == null}">
+                                <select th:field="*{wardId}" class="form-select custom-select" required>
+                                    <option value="">-- Select Ward --</option>
+                                    <option th:each="w : ${wardList}" th:value="${w.wardId}"
+                                            th:text="${w.name} + ' (' + ${w.councilName} + ')'"></option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4" th:if="${street.councilName != null}">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold">Council</label>
+                            <input type="text" th:field="*{councilName}" class="form-control bg-light" readonly />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold">Region</label>
+                            <input type="text" th:field="*{regionName}" class="form-control bg-light" readonly />
+                        </div>
+                    </div>
+
+                    <h5 class="card-title mt-4"><i class="fas fa-road me-2"></i>Street Details</h5>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold required">Street Name</label>
+                            <input type="text" th:field="*{name}" class="form-control" required placeholder="e.g. Mkwajuni St." />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold required">Street Code</label>
+                            <input type="text" th:field="*{code}" class="form-control" required placeholder="e.g. ST-01" />
+                        </div>
+                    </div>
+
+                    <div class="form-actions mt-4 text-end">
+                        <a th:href="${street.wardId != null} ? @{/metadata/streets(wardId=${street.wardId})} : @{/metadata/streets}"
+                           class="btn btn-inverse">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                            <i class="fas fa-save me-1"></i> Save Street
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

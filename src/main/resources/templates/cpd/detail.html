@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+          title='CPD Activity Detail',
+          content=~{::main}
+      )}">
+<head>
+    <title th:text="${activity.activityTitle == null ? 'View CPD Activity' : 'Edit Activity: ' + activity.activityTitle}"></title>
+</head>
+<body>
+<main class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+            <div class="card card-outline-info shadow-sm border-0 rounded-3">
+                <div class="card-header py-3">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h3 class="mb-0 text-white fw-semibold" th:text="${activity.activityTitle}">Activity Title</h3>
+                        <span th:replace="~{fragments/layout :: cpdBadge(${activity.approvalStatus.name()})}"></span>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="border-start border-primary border-3 ps-3">
+                                <small class="text-uppercase text-muted d-block mb-1">Surveyor</small>
+                                <div class="fw-semibold" th:text="${activity.surveyorFullName}">Said Said Said</div>
+                                <small class="text-muted" th:text="${activity.surveyorLicenseNumber}">License #</small>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="border-start border-primary border-3 ps-3">
+                                <small class="text-uppercase text-muted d-block mb-1">Provider</small>
+                                <div class="fw-semibold" th:text="${activity.provider ?: '—'}">ARDHI University</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="border-start border-primary border-3 ps-3">
+                                <small class="text-uppercase text-muted d-block mb-1">CPD Points</small>
+                                <div class="display-6 fw-bold text-primary mb-0" th:text="${activity.points}">5</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border-start border-primary border-3 ps-3">
+                                <small class="text-uppercase text-muted d-block mb-1">Activity Date</small>
+                                <div class="fw-semibold" th:text="${#temporals.format(activity.activityDate, 'dd MMM yyyy')}">11 Mar 2026</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border-start border-primary border-3 ps-3">
+                                <small class="text-uppercase text-muted d-block mb-1">Evidence Document</small>
+                                <a th:href="${activity.evidenceUrl}" target="_blank" class="btn btn-link text-primary ps-0">
+                                    📄 View Document
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6" th:if="${activity.approvedByName != null and activity.approvedByName != 'null null null'}">
+                            <div class="border-start border-success border-3 ps-3">
+                                <small class="text-uppercase text-muted d-block mb-1">Reviewed By</small>
+                                <div class="fw-semibold" th:text="${activity.approvedByName}">Reviewer Name</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6" th:if="${activity.approvedAt != null}">
+                            <div class="border-start border-success border-3 ps-3">
+                                <small class="text-uppercase text-muted d-block mb-1">Reviewed At</small>
+                                <div class="fw-semibold" th:text="${#temporals.format(activity.approvedAt, 'dd MMM yyyy HH:mm')}">19 Mar 2026 12:51</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border-start border-secondary border-3 ps-3">
+                                <small class="text-uppercase text-muted d-block mb-1">Submitted</small>
+                                <div class="fw-semibold" th:text="${#temporals.format(activity.createdAt, 'dd MMM yyyy HH:mm')}">19 Mar 2026 11:19</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light py-3">
+                    <a th:href="@{/cpd/activities/{id}(id=${surveyorId})}" class="btn btn-inverse">
+                        ← Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

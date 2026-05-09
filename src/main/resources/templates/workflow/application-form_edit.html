@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <style>
+        .form-switch-xl .form-check-input {
+            width: 3.5rem;
+            height: 1.8rem;
+            margin-top: 0.3rem;
+        }
+        .form-switch-xl .form-check-label {
+            padding-left: 4.2rem;
+            line-height: 2.1rem;
+        }
+    </style>
+</head>
+<body>
+
+<!--  Root block: ensure 'isNew' has a boolean value  -->
+<th:block th:with="isNew=${isNew != null ? isNew : false}">
+
+    <!--  Fragment insertion (moved from <html>)  -->
+    <th:block th:replace="~{fragments/layout/_base :: html(
+        title=${isNew ? 'New Service Request' : 'Update Service Request'},
+        content=~{::main}
+    )}">
+    </th:block>
+
+    <main class="container-fluid card">
+        <div class="row justify-content-center">
+            <div class="col-lg-12">
+                <div class="card shadow border-0">
+
+                    <!-- HEADER -->
+                    <div class="card-header bg-info">
+                        <h4 class="mb-0 text-white">
+                            <i class="ti ti-file-text me-2"></i>
+                            <span th:text="${isNew ? 'New Service Request' : 'Update Service Request'}"></span>
+                        </h4>
+                    </div>
+
+                    <div class="card-body">
+
+                        <!-- ===================== TABS HEADER ===================== -->
+                        <ul class="nav nav-tabs nav-justified mb-4"
+                            role="tablist"
+                            th:unless="${isNew}">
+
+                            <li class="nav-item">
+                                <button class="nav-link active"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#tab-general"
+                                        type="button">
+                                    General
+                                </button>
+                            </li>
+
+                            <li class="nav-item">
+                                <button class="nav-link"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#tab-documents"
+                                        type="button">Documents</button>
+                            </li>
+
+                            <li class="nav-item">
+                                <button class="nav-link"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#tab-payments"
+                                        type="button">Payments</button>
+                            </li>
+
+                            <li class="nav-item">
+                                <button class="nav-link"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#tab-panel"
+                                        type="button">Panel</button>
+                            </li>
+
+                            <li class="nav-item">
+                                <button class="nav-link"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#tab-licenses-certificates"
+                                        type="button">Accreditations</button>
+                            </li>
+
+                            <li class="nav-item">
+                                <button class="nav-link"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#tab-notes"
+                                        type="button">Notes</button>
+                            </li>
+
+                            <li class="nav-item">
+                                <button class="nav-link"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#tab-audit"
+                                        type="button">Audit Logs</button>
+                            </li>
+
+                            <li class="nav-item"
+                                th:if="${applicationObject?.status != 'APPROVED' and applicationObject?.status != 'REJECTED'}">
+                                <button class="nav-link"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#tab-actions"
+                                        type="button">Actions</button>
+                            </li>
+                        </ul>
+
+                        <!-- ===================== TAB CONTENT ===================== -->
+                        <div class="tab-content">
+
+                            <!-- ================= GENERAL ================= -->
+                            <div class="tab-pane show active" id="tab-general"  role="tabpanel">
+                                <!--  Form action: now safe, defaults to '#' if applicationObject is missing  -->
+                                <form th:action="@{/workflows/applications/{id}(id=${applicationObject?.applicationId ?: 'new'})}"
+                                      th:object="${applicationObject}" method="post">
+                                    <!--  Hidden ID field also safe  -->
+                                    <input type="hidden" th:field="*{applicationId}" th:if="${applicationObject != null}" />
+
+                                    <div class="card border-primary shadow-sm mb-4 border-start border-4">
+                                        <div class="card-body">
+                                            <div class="row g-3">
+                                                <div class="row">
+                                                    <div class="col-6">
+                                                        <div class="col-md-6" th:unless="${isNew}">
+                                                            <label class="form-label fw-bold required">Service</label>
+                                                            <select class="form-select" required th:field="*{serviceId}" disabled>
+                                                                <option value="">-- Select Service --</option>
+                                                                <option th:each="svc : ${services}"
+                                                                        th:selected="${svc.serviceId == applicationObject?.serviceId}"
+                                                                        th:text="${svc.name}"
+                                                                        th:value="${svc.serviceId}"></option>
+                                                            </select>
+                                                        </div>
+                                                        <br>
+                                                        <div>
+                                                            <div class="col-md-4">
+                                                                <label class="form-label fw-bold">Current Stage</label>
+                                                                <p class="mb-0 fw-bold"
+                                                                   th:text="${applicationObject?.currentStageName ?: 'Not Started'}"></p>
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <label class="form-label fw-bold">Status</label>
+                                                                <span class="badge fs-6" th:classappend="${applicationObject?.status == 'APPROVED' ? 'bg-success' : 'bg-warning'}"
+                                                                      th:text="${applicationObject?.status}"></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-6">
+                                                        <div th:if="${! #bools.isTrue(isNew)}">
+                                                            <div class="row mb-3">
+                                                                <div class="col-md-4">
+                                                                    <small class="text-muted d-block">Date Submitted</small>
+                                                                    <strong th:text="${applicationObject?.dateSubmitted ?: 'N/A'}"></strong>
+                                                                </div>
+                                                                <div class="col-md-4">
+                                                                    <small class="text-muted d-block">App Number</small>
+                                                                    <strong th:text="${applicationObject?.applicationNumber ?: 'N/A'}"></strong>
+                                                                </div>
+                                                                <div class="col-md-4">
+                                                                    <small class="text-muted d-block">Creator</small>
+                                                                    <strong th:text="${applicationObject?.creatorFullName ?: 'N/A'}"></strong>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <hr>
+
+                                                <div class="row">
+                                                    <!--  Assessment form – applicationId always taken from applicationObject, safe  -->
+                                                    <form th:action="@{/workflows/applications/assessments/{applicationId}(applicationId=${applicationObject?.applicationId ?: 'new'})}"
+                                                          th:object="${assessmentDto}"
+                                                          method="post">
+                                                        <input type="hidden" th:field="*{applicationId}" th:if="${applicationObject != null}" />
+
+                                                        <div class="row g-3 align-items-end">
+                                                            <div class="col-md-5 col-lg-4">
+                                                                <label for="interview-picker" class="form-label small fw-semibold text-uppercase text-muted">
+                                                                    Schedule Interview
+                                                                </label>
+                                                                <div class="input-group">
+                                                                    <span class="input-group-text bg-light border-end-0">
+                                                                        <i class="fa fa-calendar-alt text-primary"></i>
+                                                                    </span>
+                                                                    <input id="interview-picker"
+                                                                           class="form-control border-start-0"
+                                                                           type="datetime-local"
+                                                                           th:field="*{assessmentDate}"
+                                                                           required>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-md-auto">
+                                                                <button type="submit" class="btn btn-primary px-4">
+                                                                    <i class="ti ti-calendar-event me-2"></i>
+                                                                    Confirm Schedule
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- ── DOCUMENTS TAB ── -->
+                            <div class="tab-pane fade" id="tab-documents" th:unless="${isNew}">
+                                <form method="get" th:action="@{/workflows/attachments/approves}">
+                                    <input name="applicationId" th:value="${applicationObject?.applicationId}" type="hidden"/>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="mb-0 text-primary fw-bold"><i class="ti ti-files me-2"></i>Verify Uploaded Documents</h5>
+                                        <button class="btn btn-inverse" type="submit"><i class="ti ti-check me-1"></i> Approve Selected</button>
+                                    </div>
+                                    <table class="table table-hover table-bordered align-middle">
+                                        <thead class="table-light text-center">
+                                        <tr>
+                                            <th>Field Name</th>
+                                            <th>File Name</th>
+                                            <th class="bg-light">Verification Check</th>
+                                            <th>Action</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr th:each="doc : ${documents}">
+                                            <td class="fw-bold" th:text="${doc.fieldName}"></td>
+                                            <td class="text-muted" th:text="${doc.fileName}"></td>
+                                            <td class="text-center bg-light">
+                                                <div class="form-check d-inline-block">
+                                                    <div th:if="${#strings.toString(doc.verificationCheck) != 'APPROVED'}">
+                                                        <input class="form-check-input border-primary shadow-sm doc-check"
+                                                               name="verifiedDocs" style="transform: scale(1.3);"
+                                                               th:id="'verifyDoc-' + ${doc.attachmentId}"
+                                                               th:value="${doc.attachmentId}" type="checkbox">
+                                                        <label class="form-check-label ms-2 fw-bold text-primary"
+                                                               th:for="'verifyDoc-' + ${doc.attachmentId}">Pass</label>
+                                                    </div>
+                                                    <div th:if="${#strings.toString(doc.verificationCheck) == 'APPROVED'}">
+                                                        <span class="badge bg-success text-white border border-success px-3 py-2">
+                                                            <i class="ti ti-circle-check me-1"></i> Verified
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <a class="btn btn-sm btn-outline-info"
+                                                   target="_blank" th:href="@{/workflows/attachments/view/{attachmentId}(attachmentId=${doc.attachmentId})}" title="View">
+                                                    <i class="ti ti-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </form>
+                            </div>
+
+                            <!-- ── PAYMENTS TAB ── -->
+                            <div class="tab-pane fade" id="tab-payments" th:unless="${isNew}">
+                                <div th:if="${invoices != null and !invoices.isEmpty()}">
+                                    <div class="card shadow-sm mb-4 border-start border-4 border-primary"
+                                         th:each="inv : ${invoices}">
+                                        <div class="card-body">
+                                            <div class="row align-items-center">
+                                                <div class="col-lg-8">
+                                                    <h5 class="text-primary mb-3">Invoice #<span th:text="${inv.invoiceId}"></span></h5>
+                                                    <div class="row g-3">
+                                                        <div class="col-md-6"><small class="text-muted d-block">Service</small><span class="fw-bold" th:text="${inv.serviceName ?: 'N/A'}"></span></div>
+                                                        <div class="col-md-6"><small class="text-muted d-block">Process</small><span class="fw-bold" th:text="${inv.processName ?: 'N/A'}"></span></div>
+                                                        <div class="col-md-6"><small class="text-muted d-block">Issued By</small><span th:text="${inv.createdBy ?: 'System'}"></span></div>
+                                                        <div class="col-md-6"><small class="text-muted d-block">Status</small>
+                                                            <span class="badge" th:classappend="${inv.status == 'PAID' ? 'bg-success' : 'bg-danger'}" th:text="${inv.status}"></span>
+                                                        </div>
+                                                        <div class="col-12 mt-2">
+                                                            <small class="text-muted d-block">Payable Amount</small>
+                                                            <strong class="h5 text-dark">TZS <span th:text="${inv.amountTZS != null ? #numbers.formatDecimal(inv.amountTZS, 1, 'COMMA', 2, 'POINT') : '0.00'}"></span></strong>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0 border-start">
+                                                    <div class="d-flex justify-content-lg-end gap-2 px-lg-3">
+                                                        <a class="btn btn-outline-primary px-3"
+                                                           th:href="@{/finance/invoices/view/{invoiceId}(invoiceId=${inv.invoiceId})}"
+                                                           th:if="${inv.status == 'PAID'}"><i class="ti ti-eye me-1"></i>View</a>
+                                                        <button class="btn btn-inverse" data-bs-target="#paymentModal"
+                                                                data-bs-toggle="modal" th:data-inv-amt="${inv.amountTZS != null ? #numbers.formatDecimal(inv.amountTZS, 1, 'COMMA', 2, 'POINT') : '0.00'}"
+                                                                th:data-inv-id="${inv.invoiceId}"
+                                                                th:if="${inv.status != 'PAID'}" type="button">
+                                                            <i class="ti ti-receipt me-1"></i>Pay Now
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="alert alert-info" th:if="${invoices == null or invoices.isEmpty()}">
+                                    No invoices found for this application.
+                                </div>
+                            </div>
+
+                            <!-- ── PANEL TAB ── -->
+                            <div class="tab-pane fade" id="tab-panel" th:unless="${isNew}">
+                                <div class="container-fluid py-4">
+                                    <div class="d-flex align-items-center mb-4 border-bottom pb-3">
+                                        <div>
+                                            <h5 class="fw-bold mb-0 text-dark">Panel & Interview Management</h5>
+                                            <small class="text-muted">Assign interviewers and document final panel decisions.</small>
+                                        </div>
+                                    </div>
+
+                                    <form method="post" enctype="multipart/form-data">
+                                        <div class="row g-4">
+                                            <div class="col-lg-6">
+                                                <div class="card border-0 shadow-sm h-100">
+                                                    <div class="card-body p-4">
+                                                        <div class="mb-4">
+                                                            <label class="form-label fw-bold text-uppercase small text-muted">Lead Chairperson</label>
+                                                            <div class="input-group border rounded-3 overflow-hidden">
+                                                                <span class="input-group-text bg-light border-0"><i class="fas fa-user-tie text-secondary"></i></span>
+                                                                <select class="form-select border-0" name="chairpersonId">
+                                                                    <option value="" selected disabled>Select Chairperson...</option>
+                                                                    <option th:each="user : ${users}" th:value="${user.userId}" th:text="${user.firstName + ' ' + user.lastName}"></option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-4">
+                                                            <label class="form-label fw-bold text-uppercase small text-muted">Final Decision</label>
+                                                            <select class="form-select border rounded-3" name="decision">
+                                                                <option value="" selected disabled>Select Result...</option>
+                                                                <option value="PASS" class="text-success fw-bold">PROCEED (Pass)</option>
+                                                                <option value="FAIL" class="text-danger fw-bold">REJECT (Fail)</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="mb-0">
+                                                            <label class="form-label fw-bold text-uppercase small text-muted">Interview Remarks (PDF)</label>
+                                                            <input type="file" name="panelRemarksFile" class="form-control" accept="application/pdf">
+                                                            <div class="form-text mt-2"><i class="fas fa-info-circle me-1"></i> Max file size 5MB. PDF format only.</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-6">
+                                                <div class="card border-0 shadow-sm h-100">
+                                                    <div class="card-body p-4">
+                                                        <label class="form-label fw-bold text-uppercase small text-muted">Select Panel Members</label>
+                                                        <div class="border rounded-3 overflow-hidden bg-light">
+                                                            <div class="list-group list-group-flush" style="max-height: 260px; overflow-y: auto;">
+                                                                <label th:each="user : ${users}" class="list-group-item list-group-item-action py-3 border-0 border-bottom">
+                                                                    <div class="form-check mb-0">
+                                                                        <input class="form-check-input me-3" type="checkbox" name="panelMemberIds" th:value="${user.userId}" th:id="${'user-' + user.userId}">
+                                                                        <span class="fw-medium" th:text="${user.firstName + ' ' + user.lastName}">Panelist Name</span>
+                                                                    </div>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mt-3 text-muted small d-flex align-items-center">
+                                                            <i class="fas fa-check-double text-primary me-2"></i>
+                                                            Select all participants involved in the interview process.
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12 mt-3">
+                                                <div class="card border-0 shadow-sm">
+                                                    <div class="card-body p-4">
+                                                        <label class="form-label fw-bold text-uppercase small text-muted">Detailed Assessment Remarks</label>
+                                                        <textarea class="form-control border-0 bg-light" name="comments" rows="4"
+                                                                  placeholder="Provide context for the decision or specific feedback regarding the candidate..."></textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12 mt-4">
+                                                <div class="d-flex align-items-center justify-content-between bg-white p-3 rounded-3 shadow-sm border">
+                                                    <span class="text-muted small">All changes are logged for auditing purposes.</span>
+                                                    <div class="d-flex gap-2">
+                                                        <button type="reset" class="btn btn-link text-decoration-none text-muted fw-semibold">Clear Form</button>
+                                                        <button type="submit" class="btn btn-primary px-4 py-2 fw-bold shadow">
+                                                            <i class="fas fa-cloud-upload-alt me-2"></i>Submit Assessment
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- ── NOTES TAB ── -->
+                            <div class="tab-pane fade" id="tab-notes" th:unless="${isNew}">
+                                <div class="p-3">
+                                    <h6 class="fw-bold text-primary">Internal Notes</h6>
+                                    <textarea class="form-control" rows="6" placeholder="Add internal notes..."></textarea>
+                                    <button class="btn btn-secondary mt-3">Save Note</button>
+                                </div>
+                            </div>
+
+                            <!-- ── ACCREDITATIONS (CERTIFICATES / LICENSES) ── -->
+                            <div class="tab-pane fade" id="tab-licenses-certificates" th:unless="${isNew}">
+                                <div class="py-4">
+                                    <!-- Certificates -->
+                                    <div class="card shadow-sm border-0 mb-5">
+                                        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                                            <div>
+                                                <h5 class="mb-0 fw-bold text-primary"><i class="ti ti-certificate me-2"></i>Certificates</h5>
+                                                <small class="text-muted">Official certificates issued against this application</small>
+                                            </div>
+                                            <span class="badge bg-info fs-6 px-3 py-2"
+                                                  th:text="${(certificates == null ? 0 : #lists.size(certificates))} + ' Issued'"></span>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <table class="table table-hover table-striped align-middle mb-0">
+                                                <thead class="table-light">
+                                                <tr>
+                                                    <th>Certificate Number</th><th>Issue Date</th><th>Expiry Date</th><th>Status</th><th class="text-end">Action</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <!-- Handle Optional<CertificateDTO> by unwrapping with orElse(null) -->
+                                                <tr th:each="certOpt : ${certificates}">
+                                                    <th:block th:with="cert=${certOpt == null ? null : certOpt.orElse(null)}">
+                                                        <td class="fw-bold text-primary" th:text="${cert != null ? cert.certificateNumber : '—'}">—</td>
+                                                        <td th:text="${cert != null && cert.issueDate != null ? #temporals.format(cert.issueDate, 'dd MMM yyyy') : '—'}">—</td>
+                                                        <td th:text="${cert != null && cert.expiryDate != null ? #temporals.format(cert.expiryDate, 'dd MMM yyyy') : '—'}">—</td>
+                                                        <td>
+                                                            <span th:if="${cert != null}" class="badge fs-6"
+                                                                  th:classappend="${cert.isActive() ? 'bg-success' : (cert.isExpired() ? 'bg-danger' : 'bg-warning')}"
+                                                                  th:text="${cert.statusDisplayName ?: cert.status}"></span>
+                                                            <span th:unless="${cert != null}" class="badge bg-secondary">—</span>
+                                                        </td>
+                                                        <td class="text-end">
+                                                            <a th:if="${cert != null}" th:href="@{/metadata/certificates/{id}(id=${cert.applicationId})}"
+                                                               class="btn btn-sm btn-outline-primary shadow-sm" target="_blank">
+                                                                <i class="ti ti-eye me-1"></i> View
+                                                            </a>
+                                                            <span th:unless="${cert != null}" class="text-muted">—</span>
+                                                        </td>
+                                                    </th:block>
+                                                </tr>
+                                                <tr th:if="${#lists.isEmpty(certificates)}">
+                                                    <td colspan="8" class="text-center py-5 text-muted"><i class="ti ti-certificate display-4 opacity-25 mb-3"></i><p class="mb-0">No certificates have been issued for this application yet.</p></td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- Licenses -->
+                                    <div class="card shadow-sm border-0">
+                                        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                                            <div>
+                                                <h5 class="mb-0 fw-bold text-primary"><i class="ti ti-license me-2"></i>Licenses</h5>
+                                                <small class="text-muted">Official licenses issued against this application</small>
+                                            </div>
+                                            <span class="badge bg-info fs-6 px-3 py-2"
+                                                  th:text="${licenses != null ? #lists.size(licenses) : 0} + ' Issued'"></span>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <table class="table table-hover table-striped align-middle mb-0">
+                                                <thead class="table-light">
+                                                <tr>
+                                                    <th>License Number</th><th>Issue Date</th><th>Expiry Date</th><th>Status</th><th class="text-end">Action</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <!-- Handle Optional<LicenseDTO> -->
+                                                <tr th:each="licOpt : ${licenses}">
+                                                    <th:block th:with="lic=${licOpt == null ? null : licOpt.orElse(null)}">
+                                                        <td class="fw-bold text-primary" th:text="${lic != null ? lic.licenseNumber : '—'}">—</td>
+                                                        <td th:text="${lic != null && lic.issueDate != null ? #temporals.format(lic.issueDate, 'dd MMM yyyy') : '—'}">—</td>
+                                                        <td th:text="${lic != null && lic.expiryDate != null ? #temporals.format(lic.expiryDate, 'dd MMM yyyy') : '—'}">—</td>
+                                                        <td>
+                                                            <span th:if="${lic != null}" class="badge fs-6"
+                                                                  th:classappend="${lic.isActive() ? 'bg-success' : (lic.isExpired() ? 'bg-danger' : 'bg-warning')}"
+                                                                  th:text="${lic.statusDisplayName ?: lic.status}"></span>
+                                                            <span th:unless="${lic != null}" class="badge bg-secondary">—</span>
+                                                        </td>
+                                                        <td class="text-end">
+                                                            <a th:if="${lic != null}" th:href="@{/metadata/licenses/{applicationId}(applicationId=${lic.applicationId})}"
+                                                               class="btn btn-sm btn-outline-primary shadow-sm" target="_blank">
+                                                                <i class="ti ti-eye me-1"></i> View
+                                                            </a>
+                                                            <span th:unless="${lic != null}" class="text-muted">—</span>
+                                                        </td>
+                                                    </th:block>
+                                                </tr>
+                                                <tr th:if="${#lists.isEmpty(licenses)}">
+                                                    <td colspan="9" class="text-center py-5 text-muted"><i class="ti ti-license display-4 opacity-25 mb-3"></i><p class="mb-0">No licenses have been issued for this application yet.</p></td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ── AUDIT LOGS ── -->
+                            <div class="tab-pane fade" id="tab-audit" th:unless="${isNew}">
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-bordered align-middle">
+                                        <thead class="table-light text-center">
+                                        <tr>
+                                            <th>Date</th><th>User</th><th>Action</th><th>Remarks</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr th:each="log : ${auditLogs}">
+                                            <td th:text="${log.timestamp}"></td>
+                                            <td th:text="${log.username}"></td>
+                                            <td th:text="${log.action}"></td>
+                                            <td th:text="${log.remarks}"></td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- ── ACTIONS ── -->
+                            <div class="tab-pane fade" id="tab-actions" role="tabpanel"
+                                 th:unless="${#bools.isTrue(isNew)} and (${applicationObject?.status != 'IN_PROGRESS' and applicationObject?.status != 'RETURNED_FOR_REVISION'})">
+                                <div th:if="${success}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                                    <span th:text="${success}"></span>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                                    <span th:text="${error}"></span>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                                <form id="decisionForm" method="post" action="" th:object="${applicationObject}">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                    <div class="card border-0 shadow-sm">
+                                        <div class="card-body p-4 p-lg-5">
+                                            <div class="row g-4 align-items-end">
+                                                <div class="col-lg-8">
+                                                    <label for="actionComments" class="form-label fw-semibold required">Decision Remarks</label>
+                                                    <textarea class="form-control" id="actionComments" name="actionComments" rows="4"
+                                                              placeholder="Please provide detailed justification for this decision..." required aria-required="true"></textarea>
+                                                    <div class="invalid-feedback">Remarks are required.</div>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div class="d-grid gap-3">
+                                                        <!--  Now safe: applicationObject?.applicationId  -->
+                                                        <button type="button" class="btn btn-primary"
+                                                                th:onclick="'submitDecision(\'approve\', \'' + ${applicationObject?.applicationId ?: ''} + '\')'">
+                                                            <i class="bi bi-check-circle me-2"></i>Approve
+                                                        </button>
+                                                        <button type="button" class="btn btn-danger"
+                                                                th:onclick="'submitDecision(\'reject\', \'' + ${applicationObject?.applicationId ?: ''} + '\')'">
+                                                            <i class="bi bi-x-circle me-2"></i>Reject
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Modal – unchanged, already safe -->
+        <div aria-hidden="true" class="modal fade" id="paymentModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-xl">
+                <form enctype="multipart/form-data" id="paymentForm" method="post" th:action="@{/finance/invoices/submit}">
+                    <div class="modal-content shadow-lg border-0">
+                        <div class="modal-header bg-info">
+                            <h5 class="modal-title text-white"><i class="ti ti-wallet me-2"></i>Record Transaction Proof</h5>
+                            <button class="btn-close btn-close-white" data-bs-dismiss="modal" type="button"></button>
+                        </div>
+                        <div class="modal-body p-5">
+                            <input id="modalInvId" name="invoiceId" type="hidden">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold h5">Amount Paid (TZS)</label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-light">TZS</span>
+                                        <input class="form-control fw-bold text-info" id="modalInvAmtDisplay" name="amountPaid" required type="text">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold h5">Reference / TRX ID</label>
+                                    <input class="form-control form-control-lg" name="referenceNumber" required type="text">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold h5">Upload Scanned Proof</label>
+                                    <input class="form-control form-control-lg" name="paymentProof" required type="file">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-light p-3">
+                            <button class="btn btn-inverse px-5" data-bs-dismiss="modal" type="button">Cancel</button>
+                            <button class="btn btn-primary px-5" type="submit">Submit Proof</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function () {
+                const interviewPicker = document.getElementById('interview-picker');
+                if (interviewPicker) {
+                    flatpickr(interviewPicker, {
+                        enableTime: true,
+                        dateFormat: "Y-m-d H:i",
+                        minDate: "today",
+                        time_24hr: true
+                    });
+                }
+
+                const paymentModal = document.getElementById('paymentModal');
+                const paymentForm = document.getElementById('paymentForm');
+                const amountInput = document.getElementById('modalInvAmtDisplay');
+                const originalAction = /*[[@{/finance/invoices/submit}]]*/ '/finance/invoices/submit';
+
+                if (paymentModal) {
+                    paymentModal.addEventListener('show.bs.modal', function (event) {
+                        const button = event.relatedTarget;
+                        if (!button) return;
+                        const invId = button.getAttribute('data-inv-id');
+                        const invAmt = button.getAttribute('data-inv-amt');
+                        document.getElementById('modalInvId').value = invId;
+                        if (paymentForm) paymentForm.action = originalAction + '/' + invId;
+                        if (amountInput) amountInput.value = invAmt;
+                    });
+                }
+
+                function forceGeneralTabRender() {
+                    const pane = document.getElementById('tab-general');
+                    if (!pane) return;
+                    pane.style.display = 'block !important';
+                    pane.style.visibility = 'visible !important';
+                    pane.style.minHeight = '200px';
+                    pane.style.height = 'auto';
+                    pane.style.opacity = '1';
+                    void pane.offsetHeight;
+                    pane.scrollTop = pane.scrollTop;
+                    window.dispatchEvent(new Event('resize'));
+                    const fpInput = document.getElementById('interview-picker');
+                    if (fpInput && fpInput._flatpickr) fpInput._flatpickr.redraw();
+                    pane.querySelectorAll('.row, [class*="col-"], .card, .input-group, input, select, .form-control').forEach(el => void el.offsetHeight);
+                }
+                setTimeout(forceGeneralTabRender, 200);
+                document.querySelectorAll('[data-bs-toggle="tab"]').forEach(link => {
+                    link.addEventListener('shown.bs.tab', function (e) {
+                        if (e.target.dataset.bsTarget === '#tab-general' || e.target.getAttribute('href') === '#tab-general' || e.target.getAttribute('data-bs-target') === '#tab-general') {
+                            setTimeout(forceGeneralTabRender, 150);
+                        } else {
+                            window.dispatchEvent(new Event('resize'));
+                        }
+                    });
+                });
+            });
+
+            function submitDecision(actionType, applicationId) {
+                if (!applicationId) {
+                    alert("Application ID is missing. Please refresh the page.");
+                    return;
+                }
+                const form = document.getElementById('decisionForm');
+                const comments = document.getElementById('actionComments').value.trim();
+                if (!comments) {
+                    alert("Please provide comments before proceeding.");
+                    return;
+                }
+                if (confirm(`Are you sure you want to ${actionType.toUpperCase()} this application?`)) {
+                    form.action = `/workflows/applications/${actionType}/${applicationId}`;
+                    form.submit();
+                }
+            }
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    </main>
+
+</th:block>   <!--  end root isNew guard  -->
+
+</body>
+</html>

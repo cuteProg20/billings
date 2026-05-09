@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Application Inbox',
+      content=~{::main})}">
+<head>
+    <title>Application Inbox</title>
+</head>
+<body>
+<main class="container-fluid card px-4 py-3">
+
+    <!-- Header -->
+    <div class="mb-3">
+        <h4 class="fw-bold mb-0">Application Inbox</h4>
+        <p class="text-muted small mb-0">Review and process submitted applications</p>
+    </div>
+
+    <!-- Status Tabs + Search Row -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+        <!-- Status Filter Tabs -->
+        <ul class="nav nav-pills gap-1 flex-wrap mb-0">
+            <li class="nav-item">
+                <a class="nav-link px-3 py-1"
+                   th:classappend="${currentStatus == 'SUBMITTED' or currentStatus == null} ? 'active' : ''"
+                   th:href="@{/workflows/applications(status='SUBMITTED', page=0, size=${applicationPage.size})}">
+                    Submitted
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 py-1"
+                   th:classappend="${currentStatus == 'IN_PROGRESS'} ? 'active' : ''"
+                   th:href="@{/workflows/applications(status='IN_PROGRESS', page=0, size=${applicationPage.size})}">
+                    In Progress
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 py-1"
+                   th:classappend="${currentStatus == 'PAID_IN_PROGRESS'} ? 'active' : ''"
+                   th:href="@{/workflows/applications(status='PAID_IN_PROGRESS', page=0, size=${applicationPage.size})}">
+                    Paid – In Progress
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 py-1"
+                   th:classappend="${currentStatus == 'RETURNED'} ? 'active' : ''"
+                   th:href="@{/workflows/applications(status='RETURNED', page=0, size=${applicationPage.size})}">
+                    Returned for Revision
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 py-1"
+                   th:classappend="${currentStatus == 'APPROVED'} ? 'active' : ''"
+                   th:href="@{/workflows/applications(status='APPROVED', page=0, size=${applicationPage.size})}">
+                    Approved
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link px-3 py-1"
+                   th:classappend="${currentStatus == 'REJECTED'} ? 'active' : ''"
+                   th:href="@{/workflows/applications(status='REJECTED', page=0, size=${applicationPage.size})}">
+                    Rejected
+                </a>
+            </li>
+        </ul>
+
+        <!-- Search Box -->
+        <form th:action="@{/workflows/applications}" method="post" class="d-flex gap-2">
+            <input type="hidden" name="status" th:value="${currentStatus}"/>
+            <input class="form-control form-control-sm"
+                   type="search"
+                   name="searchTerm"
+                   placeholder="Search Application Number..."
+                   th:value="${searchTerm}"
+                   style="width: 240px;"/>
+            <button type="submit" class="btn btn-sm btn-secondary">Search</button>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light border-bottom">
+                <tr>
+                    <th class="px-4 py-3 text-uppercase text-muted small fw-semibold" style="letter-spacing:.05em">App. Number</th>
+                    <th class="py-3 text-uppercase text-muted small fw-semibold" style="letter-spacing:.05em">Applicant</th>
+                    <th class="py-3 text-uppercase text-muted small fw-semibold" style="letter-spacing:.05em">Service</th>
+                    <th class="py-3 text-uppercase text-muted small fw-semibold" style="letter-spacing:.05em">Payment</th>
+                    <th class="py-3 text-uppercase text-muted small fw-semibold" style="letter-spacing:.05em">Submitted</th>
+                    <th class="py-3 text-uppercase text-muted small fw-semibold" style="letter-spacing:.05em">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="app : ${applicationPage.content}" class="border-bottom">
+                    <td class="px-4 py-3">
+                        <a th:href="@{/workflows/applications/{id}/edit(id=${app.applicationId})}"
+                           th:text="${app.applicationNumber}"
+                           class="text-primary fw-semibold text-decoration-none">
+                            APP-20260312-XXXXX
+                        </a>
+                    </td>
+                    <td class="py-3" th:text="${app.creatorUserName}">—</td>
+                    <td class="py-3" th:text="${app.serviceName}">Service Name</td>
+                    <td class="py-3">
+                        <span class="badge rounded-pill px-3 py-2"
+                              th:text="${app.paymentStatus != null ? app.paymentStatus : '—'}"
+                              th:classappend="${app.paymentStatus == 'PAID'} ? 'bg-success' : 'bg-secondary'">
+                            Paid
+                        </span>
+                    </td>
+                    <td class="py-3 text-muted small"
+                        th:text="${app.submittedAt != null ? #temporals.format(app.submittedAt, 'dd MMM yyyy HH:mm') : '—'}">
+                        12 Mar 2026 02:06
+                    </td>
+                    <td class="py-3">
+                        <a th:href="@{/workflows/applications/{id}/edit(id=${app.applicationId})}"
+                           class="btn btn-sm btn-outline-secondary px-3">
+                            Open
+                        </a>
+                    </td>
+                </tr>
+
+                <tr th:if="${applicationPage.content.size() == 0}">
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="ti ti-inbox fs-3 d-block mb-2"></i>
+                        No applications found.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div th:if="${applicationPage.totalPages > 1}"
+         class="d-flex justify-content-between align-items-center mt-3">
+        <div class="text-muted small">
+            Showing
+            <span th:text="${applicationPage.totalElements == 0 ? 0 : (applicationPage.number * applicationPage.size + 1)}">1</span>
+            –
+            <span th:text="${(applicationPage.number + 1) * applicationPage.size > applicationPage.totalElements ? applicationPage.totalElements : (applicationPage.number + 1) * applicationPage.size}">10</span>
+            of <span th:text="${applicationPage.totalElements}">50</span>
+        </div>
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" th:classappend="${!applicationPage.hasPrevious()} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/workflows/applications(page=${applicationPage.number - 1}, size=${applicationPage.size}, status=${currentStatus}, search=${searchTerm})}">&laquo;</a>
+                </li>
+                <li class="page-item"
+                    th:each="pageNumber : ${#numbers.sequence(0, applicationPage.totalPages - 1)}"
+                    th:classappend="${pageNumber == applicationPage.number} ? 'active'">
+                    <a class="page-link"
+                       th:href="@{/workflows/applications(page=${pageNumber}, size=${applicationPage.size}, status=${currentStatus}, search=${searchTerm})}"
+                       th:text="${pageNumber + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${!applicationPage.hasNext()} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/workflows/applications(page=${applicationPage.number + 1}, size=${applicationPage.size}, status=${currentStatus}, search=${searchTerm})}">&raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+</main>
+</body>
+</html>

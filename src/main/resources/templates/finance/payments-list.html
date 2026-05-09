@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+          title='Payments Management',
+          content=~{::main})}">
+
+<head>
+    <title>Payments Management</title>
+</head>
+
+<body>
+<div id="content">
+    <main class="container-fluid card">
+        <h1 class="mb-4">Payments Management</h1>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <!-- Future: Add "Record Manual Payment" button if needed -->
+            <div>
+                <a th:href="@{/finance/payments}" class="btn btn-outline-secondary btn-sm me-2">Refresh</a>
+            </div>
+
+            <form th:action="@{/finance/payments}" method="get" class="d-flex">
+                <input type="search"
+                       name="transactionId"
+                       th:value="${param.transactionId}"
+                       class="form-control me-2"
+                       style="width: 300px;"
+                       placeholder="Search by Transaction ID, Reference or Payment ID"/>
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-striped table-custom">
+                <thead>
+                <tr>
+                    <th>Payment ID</th>
+                    <th>Reference</th>
+                    <th>Application</th>
+                    <th>Amount (TZS)</th>
+                    <th>Method</th>
+                    <th>Transaction ID</th>
+                    <th>Paid At</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="payment : ${payments}">
+                    <td th:text="${payment.paymentId}">1</td>
+                    <td th:text="${payment.paymentReference}">PAY-2026-00001</td>
+                    <td>
+                        <a th:href="@{/applications/{id}(id=${payment.applicationId})}"
+                           th:text="${payment.applicationNumber}">APP-2026-00001</a>
+                    </td>
+                    <td th:text="${#numbers.formatCurrency(payment.amountTZS)}">TZS 150,000.00</td>
+                    <td th:text="${payment.paymentMethodDisplay}">Mobile Money</td>
+                    <td th:text="${payment.transactionId ?: 'N/A'}">N/A</td>
+                    <td th:text="${#temporals.format(payment.paidAt, 'dd-MM-yyyy HH:mm')}">
+                        08-01-2026 11:04
+                    </td>
+                    <td>
+                        <span class="badge bg-success" th:text="'Paid'">Paid</span>
+                    </td>
+                    <td>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-info dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown">
+                                <i class="fas fa-cog"></i> Actions
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/payments/{id}(id=${payment.paymentId})}">
+                                        <i class="fas fa-eye me-2"></i> View Details
+                                    </a>
+                                </li>
+                                <!-- Future: Print receipt -->
+                                <!--
+                                <li>
+                                    <a class="dropdown-item text-success"
+                                       th:href="@{/payments/{id}/receipt(id=${payment.paymentId})}">
+                                        <i class="fas fa-print me-2"></i> Print Receipt
+                                    </a>
+                                </li>
+                                -->
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${payments.isEmpty()}" class="alert alert-info text-center mt-4">
+            No payments found matching your criteria.
+        </div>
+
+        <!-- Pagination would go here if using Page<PaymentDTO> -->
+    </main>
+</div>
+</body>
+</html>

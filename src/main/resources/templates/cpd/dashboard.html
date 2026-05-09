@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='CPD Dashboard',
+      content=~{::main})}">
+<body>
+<main class="container-fluid card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <form method="get" th:action="@{/cpd/dashboard/{id}(id=${surveyorId})}" class="d-flex">
+      <select name="year" class="form-select custom-select" onchange="this.form.submit()">
+        <option th:each="y : ${#numbers.sequence(currentYear - 2, currentYear)}"
+                th:value="${y}"
+                th:text="${y}"
+                th:selected="${y == year}"></option>
+      </select>
+    </form>
+    <a th:href="@{/cpd/activities/new(surveyorId=${surveyorId})}" class="btn btn-primary">
+      <i class="ti ti-plus"></i>
+      Submit Activity
+    </a>
+  </div>
+
+  <th:block th:if="${progress != null}">
+    <div class="row">
+      <!-- Points Earned Card -->
+      <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100">
+          <div class="card-body py-3">
+            <div class="row no-gutters align-items-center">
+              <div class="col mr-2">
+                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                  Points Earned
+                </div>
+                <div class="h3 mb-1 font-weight-bold text-gray-800" th:text="${progress.hoursCompleted}">
+                  0
+                </div>
+                <span th:if="${progress.compliant}" class="badge badge-success px-2 py-1">
+                  <i class="fas fa-check-circle fa-xs mr-1"></i>Compliant
+                </span>
+                <span th:unless="${progress.compliant}" class="badge badge-warning px-2 py-1">
+                  <i class="fas fa-exclamation-triangle fa-xs mr-1"></i>Below threshold
+                </span>
+              </div>
+              <div class="col-auto">
+                <i class="fas fa-calendar fa-2x text-gray-300"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Approval Points -->
+      <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100">
+          <div class="card-body py-3">
+            <div class="row no-gutters align-items-center">
+              <div class="col mr-2">
+                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                  Pending Approvals
+                </div>
+                <div class="h3 mb-1 font-weight-bold text-gray-800" th:text="${progress.hoursPending}">
+                  0
+                </div>
+                <span th:if="${progress.hoursPending > 0}" class="badge badge-info px-2 py-1">
+                  <i class="fas fa-clock fa-xs mr-1"></i>
+                  <span th:text="${progress.hoursPending}"></span> points awaiting review
+                </span>
+                <span th:if="${progress.hoursPending == 0}" class="badge badge-secondary px-2 py-1">
+                  <i class="fas fa-check fa-xs mr-1"></i>No pending items
+                </span>
+              </div>
+              <div class="col-auto">
+                <i class="fas fa-clipboard fa-2x text-gray-300"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Completed Card -->
+      <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100">
+          <div class="card-body py-3">
+            <div class="row no-gutters align-items-center">
+              <div class="col mr-2">
+                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                  Completion
+                </div>
+                <div class="h3 mb-1 font-weight-bold text-gray-800"
+                     th:text="${#numbers.formatDecimal(progress.completionPercentage,1,1)} + '%'">
+                  0%
+                </div>
+                <span>Annual Progress</span>
+              </div>
+              <div class="col-auto">
+                <i class="fas fa-space-shuttle fa-2x text-gray-300"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deadline card -->
+      <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-danger shadow h-100">
+          <div class="card-body py-3">
+            <div class="row no-gutters align-items-center">
+              <div class="col mr-2">
+                <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                  Days to Deadline
+                </div>
+                <div class="h3 mb-1 font-weight-bold text-gray-800" th:text="${progress.daysUntilDeadline}">
+                  0
+                </div>
+                <span th:unless="${progress.compliant}" class="badge badge-warning px-2 py-1">
+                  <i class="fas fa-exclamation-triangle fa-xs mr-1"></i>
+                  Deadline: <span th:text="'31 Dec ' + ${year}"></span>
+                </span>
+              </div>
+              <div class="col-auto">
+                <i class="fas fa-calendar-times fa-2x text-gray-300"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress ring + recent activities -->
+    <div class="row">
+      <div class="card" style="max-width:280px;flex:0 0 280px; width:100%">
+        <div class="card-header"><span class="card-title">Annual Progress</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+          <svg width="160" height="160" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="60" fill="none" stroke="var(--border)" stroke-width="10"/>
+            <circle cx="80" cy="80" r="60" fill="none"
+                    th:attr="stroke=${progress.compliant ? '#16a34a' : '#4f46e5'},
+                             stroke-dasharray=${(progress.completionPercentage / 100) * 376.99} + ' ' + 376.99"
+                    stroke-width="10" stroke-linecap="round"
+                    transform="rotate(-90 80 80)"/>
+            <text x="80" y="80" text-anchor="middle" dominant-baseline="central"
+                  th:text="${#numbers.formatDecimal(progress.completionPercentage,1,0)} + '%'"
+                  font-size="22" font-weight="800"
+                  th:attr="fill=${progress.compliant ? '#16a34a' : '#4f46e5'}">0%</text>
+          </svg>
+          <div style="font-size:13px;font-weight:600"
+               th:text="${progress.hoursCompleted} + ' / ' + ${progress.hoursRequired} + ' pts'"></div>
+        </div>
+      </div>
+
+      <div class="card" style="flex:1">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="card-title">Recent Activities</span>
+          <a th:href="@{/cpd/activities/{id}(id=${surveyorId})}" class="btn btn-outline-inverse btn-sm">View all</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+            <tr>
+              <th>Activity</th>
+              <th>Points</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${recentActivities}">
+              <td data-label="Activity">
+                <strong th:text="${a.activityTitle}"></strong><br>
+                <span class="text-muted small" th:text="${a.provider}"></span>
+              </td>
+              <td data-label="Points"><strong th:text="${a.points}"></strong></td>
+              <td data-label="Date" th:text="${#temporals.format(a.activityDate, 'dd MMM yyyy')}"></td>
+              <td data-label="Status">
+                <span th:replace="~{fragments/layout :: cpdBadge(${a.approvalStatus.name()})}"></span>
+              </td>
+            </tr>
+            <tr th:if="${recentActivities == null or recentActivities.isEmpty()}">
+              <td colspan="4" class="text-center py-4 text-muted">
+                <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                No activities submitted yet.
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </th:block>
+
+  <th:block th:unless="${progress != null}">
+    <div class="alert alert-warning text-center">
+      <i class="fas fa-exclamation-triangle"></i> Unable to load CPD progress data. Please try again later.
+    </div>
+  </th:block>
+</main>
+</body>
+</html>

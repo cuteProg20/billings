@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(title='Districts', content=~{::main})}">
+<body>
+<main class="container-fluid card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex gap-2">
+            <a th:href="${parentRegionId != null} ? @{/metadata/districts/new/{id}(id=${parentRegionId})} : @{/metadata/districts/new}"
+               class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create New District
+            </a>
+            <a th:href="@{/metadata/regions}" class="btn btn-secondary" th:if="${parentRegionId != null}">
+                <i class="fas fa-arrow-left"></i> Back to Regions
+            </a>
+        </div>
+
+        <form th:action="@{/metadata/districts}" method="get" class="d-flex">
+            <input type="hidden" name="regionId"  th:value="${parentRegionId}" th:if="${parentRegionId != null}"/>
+            <input type="hidden" name="pageSize"  th:value="${pageSize}"/>
+            <input type="hidden" name="sortField" th:value="${sortField}"/>
+            <input type="hidden" name="sortDir"   th:value="${sortDir}"/>
+            <input type="search" name="search"    th:value="${searchTerm}"
+                   class="form-control me-2" placeholder="Search..."/>
+            <button type="submit" class="btn btn-secondary">Search</button>
+        </form>
+    </div>
+
+    <table class="table table-hover shadow-sm bg-white">
+        <thead class="table-light">
+        <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Code</th>
+            <th th:if="${parentRegionId == null}">Region</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="district, districtStat : ${districts}">
+            <td th:text="${districtStat.count}"></td>
+            <td th:text="${district.name}"></td>
+            <td th:text="${district.code}"></td>
+            <td th:if="${parentRegionId == null}" th:text="${district.regionName}"></td>
+            <td>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-info dropdown-toggle" data-bs-toggle="dropdown">Actions</button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item"
+                               th:href="@{/metadata/districts/edit/{id}(id=${district.districtId})}">Edit</a></li>
+                    </ul>
+                </div>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(districts)}">
+            <td th:colspan="${parentRegionId == null ? 5 : 4}" class="text-center text-muted py-4">
+                No districts found.
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${totalPages > 0}" class="d-flex justify-content-between align-items-center mt-4">
+
+        <div class="text-muted small">
+            Showing
+            <span th:text="${totalItems == 0 ? 0 : (currentPage - 1) * pageSize + 1}">1</span>
+            to
+            <span th:text="${currentPage * pageSize > totalItems ? totalItems : currentPage * pageSize}">10</span>
+            of <span th:text="${totalItems}">50</span> entries
+        </div>
+
+        <nav aria-label="Page navigation">
+            <ul class="pagination mb-0">
+
+                <!-- Previous -->
+                <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/metadata/districts(
+                           regionId=${parentRegionId},
+                           pageNo=${currentPage - 1},
+                           pageSize=${pageSize},
+                           sortField=${sortField},
+                           sortDir=${sortDir},
+                           search=${searchTerm})}"
+                       aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+
+                <!-- Page numbers -->
+                <li class="page-item"
+                    th:each="i : ${#numbers.sequence(1, totalPages)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link"
+                       th:href="@{/metadata/districts(
+                           regionId=${parentRegionId},
+                           pageNo=${i},
+                           pageSize=${pageSize},
+                           sortField=${sortField},
+                           sortDir=${sortDir},
+                           search=${searchTerm})}"
+                       th:text="${i}">1</a>
+                </li>
+
+                <!-- Next -->
+                <li class="page-item" th:classappend="${currentPage >= totalPages} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/metadata/districts(
+                           regionId=${parentRegionId},
+                           pageNo=${currentPage + 1},
+                           pageSize=${pageSize},
+                           sortField=${sortField},
+                           sortDir=${sortDir},
+                           search=${searchTerm})}"
+                       aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+    </div>
+</main>
+</body>
+</html>

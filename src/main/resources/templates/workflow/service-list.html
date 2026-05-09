@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Service',
+      content=~{::main})}">
+<head>
+    <title>Workflow Services</title>
+</head>
+<body>
+
+<div id="content">
+    <main  class="container-fluid card">
+        <h1 class="mb-4">Defined Services</h1>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a th:href="@{/workflows/services/new}" class="btn btn-primary">
+                <i class="ti ti-plus"></i> New Service
+            </a>
+
+            <form th:action="@{/workflows/services}" method="get" class="d-flex">
+                <input type="search" name="search" th:value="${searchTerm}"
+                       class="form-control me-2" style="width: 250px;"
+                       placeholder="Search Name or Catalogue..."/>
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </form>
+        </div>
+
+        <table class="table table-hover table-striped table-custom">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Service Type</th>
+                <th>Catalogue Name</th>
+                <th>Workflow Process</th>
+                <th>Applicable Roles</th>
+
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="service, serviceStat : ${servicePage.content}">
+                <td th:text="${serviceStat.count}"></td>
+                <td th:text="${service.name}">Inspection Request</td>
+                <td th:text="${service.description}"></td>
+                <td th:text="${service.serviceStructure}">Application Fee</td>
+
+                <td th:text="${service.catalogueName}">PERMIT</td>
+
+                <td th:text="${service.processName}"></td>
+
+
+                <td th:text="${service.rolesNames}">PERMIT</td>
+                <td th:text="${service.status}"
+                    th:classappend="${service.status == 'Active' ? 'table-sucess' : 'table-warning'}">
+                    <span class="badge bg-success">Active</span>
+                </td>
+                <td class="actions">
+<!--                    <a th:href="@{/workflows/services/{id}/edit(id=${service.serviceId})}" class="btn btn-sm btn-info text-white">Edit</a>-->
+<!--                    <a th:href="@{/workflows/services/{id}/delete(id=${service.serviceId})}"-->
+<!--                       onclick="return confirm('Are you sure you want to soft-delete this service?')"-->
+<!--                       class="btn btn-sm btn-danger">Deactivate</a>-->
+
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-info dropdown-toggle"
+                                type="button"
+                                id="dropdownMenuButton1"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                            <i class="fas fa-cog"></i>
+                            Action
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                            <li>
+                                <a class="dropdown-item"
+                                   style="color: #0b67cd;"
+                                   th:href="@{/workflows/services/{id}/edit(id=${service.serviceId})}">
+                                    <i class="fas fa-edit me-2"></i>
+                                    Edit
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item danger"
+                                   style="color: #ff0000;"
+                                   th:href="@{/workflows/services/{id}/delete(id=${service.serviceId})}"
+                                   onclick="return confirm('Are you sure you want to soft-delete this service?')">
+                                    <i class="fas fas fa-trash-alt me-1"></i>
+                                    Deactivate
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div th:if="${servicePage.totalPages > 0}" class="d-flex justify-content-between align-items-center mt-4">
+
+            <div class="text-muted small">
+                Showing
+                <span th:text="${servicePage.totalElements == 0 ? 0 : (servicePage.number * servicePage.size + 1)}">1</span>
+                to
+                <span th:text="${(servicePage.number + 1) * servicePage.size > servicePage.totalElements ? servicePage.totalElements : (servicePage.number + 1) * servicePage.size}">10</span>
+                of <span th:text="${servicePage.totalElements}">50</span> entries
+            </div>
+
+            <nav aria-label="Page navigation">
+                <ul class="pagination mb-0">
+
+                    <li class="page-item" th:classappend="${!servicePage.hasPrevious()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/workflows/services(page=${servicePage.number - 1}, size=${servicePage.size}, search=${searchTerm}, sort=${sortField + ',' + sortDir})}"
+                           aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    <li class="page-item"
+                        th:each="pageNumber : ${#numbers.sequence(0, servicePage.totalPages - 1)}"
+                        th:classappend="${pageNumber == servicePage.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/workflows/services(page=${pageNumber}, size=${servicePage.size}, search=${searchTerm}, sort=${sortField + ',' + sortDir})}"
+                           th:text="${pageNumber + 1}">1</a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${!servicePage.hasNext()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/workflows/services(page=${servicePage.number + 1}, size=${servicePage.size}, search=${searchTerm}, sort=${sortField + ',' + sortDir})}"
+                           aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Manage Office',
+      content=~{::main},
+      scripts=~{::#pageScripts})}">
+<body>
+<main>
+    <div class="card shadow-sm">
+        <div class="card-header bg-info">
+            <h4 class="text-white mb-0" th:text="${office.officeId == null ? 'Create New Office' : 'Edit Office'}"></h4>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/metadata/offices}" th:object="${office}" method="post">
+                <input type="hidden" th:field="*{officeId}" />
+
+                <div class="section-container" th:if="${office.institutionId == null}">
+                    <h4 class="card-title">Select Institution</h4>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label font-weight-bold">Target Institution <span class="text-danger">*</span></label>
+                            <select th:field="*{institutionId}" class="form-select custom-select" required>
+                                <option value="">-- Pick an Institution --</option>
+                                <option th:each="inst : ${institutionList}"
+                                        th:value="${inst.institutionId}"
+                                        th:text="${inst.name}"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" th:field="*{institutionId}" th:if="${office.institutionId != null}" />
+
+                <h4 class="card-title mt-4">Office Details</h4>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label font-weight-bold">Office Name <span class="text-danger">*</span></label>
+                        <input type="text" th:field="*{name}" class="form-control" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label font-weight-bold">Office Code</label>
+                        <input type="text" th:field="*{code}" class="form-control" />
+                    </div>
+                </div>
+
+                <h4 class="card-title mt-4">Location Info</h4>
+                <hr>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Region</label>
+                        <select id="regionId" th:field="*{regionId}" class="form-control custom-select" required>
+                            <option value="">-- Select Region --</option>
+                            <option th:each="region : ${regionList}" th:value="${region.regionId}" th:text="${region.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">District</label>
+                        <select id="districtId" th:field="*{districtId}" class="form-control custom-select" disabled th:data-initial="${office.districtId}">
+                            <option value="">-- Select District --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Council</label>
+                        <select id="councilId" th:field="*{councilId}" class="form-control custom-select" disabled th:data-initial="${office.councilId}">
+                            <option value="">-- Select Council --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Ward</label>
+                        <select id="wardId" th:field="*{wardId}" class="form-control custom-select" disabled th:data-initial="${office.wardId}">
+                            <option value="">-- Select Ward --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Street</label>
+                        <select id="streetId" th:field="*{streetId}" class="form-control custom-select" disabled th:data-initial="${office.streetId}">
+                            <option value="">-- Select Street --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">Save Office</button>
+                    <a th:href="@{/metadata/offices(institutionId=${office.institutionId})}" class="btn btn-inverse">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<th:block id="pageScripts">
+    <script th:inline="javascript">
+        $(document).ready(function () {
+            const selects = {
+                region: $("#regionId"),
+                district: $("#districtId"),
+                council: $("#councilId"),
+                ward: $("#wardId"),
+                street: $("#streetId")
+            };
+
+            function resetDownstream(level) {
+                const order = ['district', 'council', 'ward', 'street'];
+                const startIndex = order.indexOf(level);
+                for(let i = startIndex; i < order.length; i++) {
+                    selects[order[i]].html(`<option value="">-- Select ${order[i].charAt(0).toUpperCase() + order[i].slice(1)} --</option>`).prop("disabled", true);
+                }
+            }
+
+            function loadAjax(url, target, initialVal = null, callback = null) {
+                return fetch(url).then(res => res.json()).then(data => {
+                    target.prop("disabled", false);
+                    data.forEach(item => {
+                        let id = item.districtId || item.councilId || item.wardId || item.streetId;
+                        target.append(new Option(item.name, id));
+                    });
+                    if (initialVal) target.val(initialVal);
+                    if (callback) callback();
+                });
+            }
+
+            // Change Events
+            selects.region.change(function() {
+                resetDownstream('district');
+                if($(this).val()) loadAjax(`/api/districts/by-region/${$(this).val()}`, selects.district);
+            });
+
+            selects.district.change(function() {
+                resetDownstream('council');
+                if($(this).val()) loadAjax(`/api/councils/by-district/${$(this).val()}`, selects.council);
+            });
+
+            selects.council.change(function() {
+                resetDownstream('ward');
+                if($(this).val()) loadAjax(`/api/wards/by-council/${$(this).val()}`, selects.ward);
+            });
+
+            selects.ward.change(function() {
+                resetDownstream('street');
+                if($(this).val()) loadAjax(`/api/streets/by-ward/${$(this).val()}`, selects.street);
+            });
+
+            // Edit Mode Init
+            const vals = {
+                reg: selects.region.val(),
+                dist: selects.district.data("initial"),
+                coun: selects.council.data("initial"),
+                ward: selects.ward.data("initial"),
+                str: selects.street.data("initial")
+            };
+
+            if (vals.reg) {
+                loadAjax(`/api/districts/by-region/${vals.reg}`, selects.district, vals.dist, () => {
+                    if (vals.dist) loadAjax(`/api/councils/by-district/${vals.dist}`, selects.council, vals.coun, () => {
+                        if (vals.coun) loadAjax(`/api/wards/by-council/${vals.coun}`, selects.ward, vals.ward, () => {
+                            if (vals.ward) loadAjax(`/api/streets/by-ward/${vals.ward}`, selects.street, vals.str);
+                        });
+                    });
+                });
+            }
+        });
+    </script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Case Outcome')}"></head>
+<body class="shell">
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+<div class="main">
+  <header th:replace="~{fragments/layout :: topbar('Record Outcome', ${case.caseNumber})}"></header>
+  <div class="content">
+    <div th:replace="~{fragments/layout :: flashes}"></div>
+    <div class="card" style="max-width:640px">
+      <div class="card-header">
+        <span class="card-title">Outcome &amp; Penalty — <span th:text="${case.caseNumber}"></span></span>
+        <span th:replace="~{fragments/layout :: caseBadge(${case.status.name()})}"></span>
+      </div>
+      <div class="card-body">
+
+        <!-- Read-only view if case is closed (TC-CM08-02) -->
+        <div th:if="${readonly}" class="alert alert-info mb-4">
+          This case is closed. The outcome cannot be modified.
+        </div>
+
+        <form method="post" th:action="@{/compliance/cases/{id}/outcome(id=${case.disciplinaryCaseId})}"
+              th:object="${outcomeForm}" th:if="${!readonly}" novalidate>
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="decisionType">Decision Type *</label>
+              <select id="decisionType" th:field="*{decisionType}"
+                      th:classappend="${#fields.hasErrors('decisionType')} ? 'input-error'">
+                <option value="">— Select —</option>
+                <option value="WARNING">WARNING</option>
+                <option value="FINE">FINE</option>
+                <option value="SUSPENSION">SUSPENSION</option>
+                <option value="DISMISSAL">DISMISSAL</option>
+              </select>
+              <span class="field-error" th:if="${#fields.hasErrors('decisionType')}"
+                    th:errors="*{decisionType}"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="triggersSuspension">Triggers License Suspension?</label>
+              <select id="triggersSuspension" th:field="*{triggersSuspension}">
+                <option value="false">No</option>
+                <option value="true">Yes — auto-suspend license (TC-CM08-01)</option>
+              </select>
+            </div>
+
+            <div class="form-group span2">
+              <label for="penaltyDescription">Penalty Description</label>
+              <textarea id="penaltyDescription" th:field="*{penaltyDescription}"
+                        placeholder="Details of the penalty or sanctions..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="appealWindowEnd">Appeal Window End</label>
+              <input id="appealWindowEnd" type="date" th:field="*{appealWindowEnd}"/>
+              <!-- TC-CM08-03: auto-calculated if left blank -->
+              <small class="text-muted">Leave blank to auto-calculate: outcome date + 30 days.</small>
+            </div>
+          </div>
+
+          <div class="flex mt-4">
+            <button type="submit" class="btn btn-primary">Record Outcome</button>
+            <a th:href="@{/compliance/cases/{id}(id=${case.disciplinaryCaseId})}" class="btn btn-outline">Cancel</a>
+          </div>
+        </form>
+
+        <!-- Read-only summary when case is closed -->
+        <div th:if="${readonly and outcomeForm.decisionType != null}">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Decision</label>
+              <div><span class="badge badge-suspended" th:text="${outcomeForm.decisionType}"></span></div>
+            </div>
+            <div class="form-group">
+              <label>Appeal Window</label>
+              <div th:text="${outcomeForm.appealWindowEnd != null ?
+                   #temporals.format(outcomeForm.appealWindowEnd,'dd MMM yyyy') : 'N/A'}"></div>
+            </div>
+            <div class="form-group span2">
+              <label>Penalty</label>
+              <div th:text="${outcomeForm.penaltyDescription ?: '—'}"></div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <a th:href="@{/compliance/cases/{id}(id=${case.id})}" class="btn btn-outline">← Back to Case</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

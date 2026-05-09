@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/base :: layout(~{::title}, ~{::#content})}"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Manage System Resources</title>
+</head>
+<body>
+<div id="content">
+
+    <div class="card shadow-lg mx-auto">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Security Resource Catalog</h4>
+            <a th:href="@{/admin/resources/new}" class="btn btn-success btn-sm">
+                + Create New Resource
+            </a>
+        </div>
+
+        <div class="card-body">
+            <div th:if="${successMessage}" class="alert alert-success" role="alert">[[${successMessage}]]</div>
+            <div th:if="${errorMessage}" class="alert alert-danger" role="alert">[[${errorMessage}]]</div>
+
+            <div class="mb-3 d-flex justify-content-between align-items-center">
+                <form th:action="@{/admin/resources}" method="get" class="d-flex" style="gap: 10px;">
+                    <input type="text" name="search" th:value="${searchTerm}" class="form-control" placeholder="Search by Name..." style="width: 300px;">
+                    <button type="submit" class="btn btn-secondary">Search</button>
+                    <a th:href="@{/admin/resources}" class="btn btn-outline-secondary">Clear</a>
+                    <input type="hidden" name="size" th:value="${resourcePage.size}">
+                    <input type="hidden" name="sort" th:value="${resourcePage.sort.toString()}">
+                </form>
+            </div>
+
+            <div th:if="${resourcePage.totalElements > 0}">
+                <p th:text="|Total Resources: ${resourcePage.totalElements}|" class="text-muted"></p>
+                <table class="table table-hover table-striped">
+                    <thead class="table-light">
+                    <tr>
+                        <th><a th:href="@{/admin/resources(page=${resourcePage.number + 1}, size=${resourcePage.size}, sort='name', search=${searchTerm})}" >Name</a></th>
+                        <th>Description</th>
+                        <th>Created At</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="res : ${resources}">
+                        <td th:text="${res.name}"></td>
+                        <td th:text="${res.description}"></td>
+                        <td th:text="${#temporals.format(res.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td>
+                            <a th:href="@{/admin/resources/edit/{id}(id=${res.resourceId})}" class="btn btn-sm btn-info me-2">Edit</a>
+                            <form th:action="@{/admin/resources/delete/{id}(id=${res.resourceId})}" method="post" style="display:inline;">
+                                <button type="submit" onclick="return confirm('Confirm deletion of this resource?')" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:unless="${resourcePage.totalElements > 0}">
+                <p class="text-center text-muted">No resources found.</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>

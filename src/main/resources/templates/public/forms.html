@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout_ :: html(
+          title              = 'Forms &amp; Downloads',
+          content            = ~{::content},
+          styles             = ~{::styles},
+          scripts            = ~{::scripts}
+      )}">
+
+<th:block th:fragment="styles">
+    <style>
+        .bcls-form-card-wrap { height: 100%; }
+        /* Hero banner */
+        .portal-hero {
+            background: var(--bcls-navy);
+            border-radius: 10px;
+            padding: 2.5rem 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .portal-hero::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(200,149,42,.04) 0, rgba(200,149,42,.04) 1px,
+                transparent 1px, transparent 55px
+            );
+            pointer-events: none;
+        }
+        .portal-hero-inner { position: relative; z-index: 1; }
+        .portal-hero-eyebrow {
+            display: inline-block;
+            font-size: .7rem; font-weight: 600; letter-spacing: .13em;
+            text-transform: uppercase; color: var(--bcls-gold-light, #E8B84B);
+            border: 1px solid rgba(200,149,42,.4);
+            padding: .2rem .75rem; border-radius: 50px; margin-bottom: 1rem;
+        }
+        .portal-hero h1 {
+            font-size: clamp(1.5rem, 3vw, 2.25rem);
+            color: #fff; font-weight: 700; line-height: 1.2;
+            margin-bottom: .75rem;
+        }
+        .portal-hero h1 em { color: var(--bcls-gold-light, #E8B84B); font-style: normal; }
+        .portal-hero p { color: rgba(255,255,255,.65); font-size: .95rem; margin-bottom: 1.5rem; max-width: 520px; }
+
+        /* Hero search */
+        .hero-search {
+            display: flex; max-width: 560px;
+            background: #fff; border-radius: 50px;
+            overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,.2);
+        }
+        .hero-search input {
+            flex: 1; padding: .75rem 1.25rem;
+            border: none; outline: none; font-size: .93rem;
+        }
+        .hero-search button {
+            padding: .75rem 1.5rem;
+            background: var(--bcls-gold); color: var(--bcls-navy);
+            border: none; font-weight: 700; font-size: .85rem;
+            cursor: pointer; white-space: nowrap; transition: background .18s;
+        }
+        .hero-search button:hover { background: var(--bcls-gold-light, #E8B84B); }
+    </style>
+</th:block>
+
+<th:block th:fragment="content">
+
+    <!-- Toolbar: search + category filter -->
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+
+        <form th:action="@{/public/forms}" method="get"
+              class="bcls-search-bar" id="forms-search-form" style="max-width:340px; flex-shrink:0;">
+            <input type="search"
+                   id="forms-search-input"
+                   name="q"
+                   th:value="${searchQuery}"
+                   placeholder="Search forms…"
+                   autocomplete="off"/>
+            <!-- Preserve active category when searching -->
+            <input type="hidden" name="category" th:value="${activeCategory}"/>
+            <button type="submit"><i class="fa fa-search"></i></button>
+        </form>
+
+        <!-- Category tabs (TC-PA04-03) -->
+        <div class="bcls-cat-tabs mb-0">
+            <a th:href="@{/public/forms}" class="bcls-cat-tab"
+               th:classappend="${activeCategory == null} ? ' active'">All</a>
+            <a th:each="cat : ${categories}"
+               th:href="@{/public/forms(category=${cat})}"
+               class="bcls-cat-tab"
+               th:classappend="${activeCategory == cat} ? ' active'"
+               th:text="${cat}">Category</a>
+        </div>
+    </div>
+
+    <!-- Forms grid (TC-PA04-01: only published forms appear) -->
+    <div class="row g-3" th:if="${not #lists.isEmpty(forms)}">
+        <div th:each="form : ${forms}" class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <div class="bcls-form-card bcls-form-card-wrap">
+                <div class="bcls-form-icon">
+                    <i th:if="${#strings.endsWith(form.fileUrl, '.pdf')}"    class="fa fa-file-pdf text-danger"></i>
+                    <i th:if="${#strings.endsWith(form.fileUrl, '.docx')}"   class="fa fa-file-word text-primary"></i>
+                    <i th:if="${#strings.endsWith(form.fileUrl, '.xlsx')}"   class="fa fa-file-excel text-success"></i>
+                    <i th:unless="${#strings.endsWith(form.fileUrl, '.pdf')  or
+                                   #strings.endsWith(form.fileUrl, '.docx') or
+                                   #strings.endsWith(form.fileUrl, '.xlsx')}"
+                       class="fa fa-file text-secondary"></i>
+                </div>
+                <p class="fw-semibold mb-1" style="font-size:.9rem;" th:text="${form.title}">Form title</p>
+                <p class="text-muted flex-grow-1" style="font-size:.82rem; line-height:1.5;"
+                   th:text="${form.description}">Short description of this form.</p>
+                <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
+                    <span class="text-muted" style="font-size:.72rem;" th:text="${form.fileSize}">128 KB</span>
+                    <a class="btn btn-sm btn-dark"
+                       th:href="${form.fileUrl}"
+                       th:attr="download=${form.title}"
+                       rel="noopener noreferrer">
+                        <i class="fa fa-download me-1"></i>Download
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="bcls-no-results" th:if="${#lists.isEmpty(forms)}">
+        <div class="bcls-no-results-icon"><i class="fa fa-folder-open"></i></div>
+        <p>No forms found
+            <th:block th:if="${activeCategory != null}">
+                in category <strong th:text="${activeCategory}"></strong>
+            </th:block>.
+        </p>
+    </div>
+
+</th:block>
+
+<th:block th:fragment="scripts">
+    <script>
+        /* 300ms debounce on form search */
+        (function () {
+            const input = document.getElementById('forms-search-input');
+            const form  = document.getElementById('forms-search-form');
+            if (!input || !form) return;
+            let timer;
+            input.addEventListener('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(function () { form.submit(); }, 300);
+            });
+        })();
+    </script>
+</th:block>
+
+</html>

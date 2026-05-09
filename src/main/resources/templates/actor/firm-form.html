@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Firm',
+      content=~{::main})}">
+<head>
+    <title>Firm Management</title>
+</head>
+<body>
+    <main class="container-fluid card">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info">
+                        <h4 class="mb-0 text-white" th:text="${firm.firmId == null ? 'Register New Firm' : 'Edit Firm: ' + firm.firmName}"></h4>
+                    </div>
+
+                    <div class="card-body">
+                        <ul class="nav nav-tabs customtab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-bs-toggle="tab" href="#general" role="tab">
+                                    <span class="hidden-sm-up"><i class="ti-home"></i></span>
+                                    <span class="hidden-xs-down">General</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" href="#documents" role="tab">
+                                    <span class="hidden-sm-up"><i class="ti-files"></i></span>
+                                    <span class="hidden-xs-down">Documents</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" href="#invoices" role="tab">
+                                    <span class="hidden-sm-up"><i class="ti-receipt"></i></span>
+                                    <span class="hidden-xs-down">Invoices</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" href="#comment" role="tab">
+                                    <span class="hidden-sm-up"><i class="ti-comment"></i></span>
+                                    <span class="hidden-xs-down">Comment & Status</span>
+                                </a>
+                            </li>
+                        </ul>
+
+                        <form th:action="@{/actors/firms}" th:object="${firm}" method="post">
+                            <input type="hidden" th:field="*{firmId}"/>
+
+                            <div class="tab-content">
+                                <div class="tab-pane active p-3" id="general" role="tabpanel">
+                                    <h5 class="card-title mt-2 fw-semibold">Firm Details</h5>
+                                    <hr>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label required">Firm Name</label>
+                                            <input type="text" th:field="*{firmName}" class="form-control" required/>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label required">TIN</label>
+                                            <input type="text" th:field="*{tin}" class="form-control" required/>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label" for="brela">BRELA Registration No.</label>
+                                            <input type="text" th:field="*{brela}" class="form-control" placeholder="123456789" id="brela"/>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label required" for="businessLicense">Business License No.</label>
+                                            <input type="text" th:field="*{businessLicense}" class="form-control" required placeholder="BL-2024-001" id="businessLicense"/>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label required" for="email">Email</label>
+                                            <input type="email" th:field="*{email}" class="form-control" required placeholder="info@firm.co.tz" id="email"/>
+                                        </div>
+                                    </div>
+
+                                    <h5 class="card-title mt-4 fw-semibold">Address Details</h5>
+                                    <hr>
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <label class="form-label required" for="regionId">Region</label>
+                                            <select id="regionId" th:field="*{regionId}" class="form-select" required>
+                                                <option value="">-- Select Region --</option>
+                                                <option th:each="region : ${regionList}"
+                                                        th:value="${region.regionId}"
+                                                        th:text="${region.name}"
+                                                        th:selected="${region.regionId == firm.regionId}">
+                                                    Region Name
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label required" for="districtId">District</label>
+                                            <select id="districtId" th:field="*{districtId}" class="form-select" required disabled>
+                                                <option value="">-- Select District --</option>
+                                                <option th:if="${firm.districtId != null}" th:value="${firm.districtId}" th:text="${firm.districtName}" selected></option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <label class="form-label required" for="councilId">Council</label>
+                                            <select id="councilId" th:field="*{councilId}" class="form-select" required disabled>
+                                                <option value="">-- Select Council --</option>
+                                                <option th:if="${firm.councilId != null}" th:value="${firm.councilId}" th:text="${firm.councilName}" selected></option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label required" for="wardId">Ward</label>
+                                            <select id="wardId" th:field="*{wardId}" class="form-select" required disabled>
+                                                <option value="">-- Select Ward --</option>
+                                                <option th:if="${firm.wardId != null}" th:value="${firm.wardId}" th:text="${firm.wardName}" selected></option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <label class="form-label required" for="streetId">Street</label>
+                                            <select id="streetId" th:field="*{streetId}" class="form-select" required disabled>
+                                                <option value="">-- Select Street --</option>
+                                                <option th:if="${firm.streetId != null}" th:value="${firm.streetId}" th:text="${firm.streetName}" selected></option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <label class="form-label required" for="plotNumber">Plot Number</label>
+                                            <input type="text" th:field="*{plotNumber}" class="form-control" required placeholder="Plot 45, Block A" id="plotNumber"/>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="postalAddress">Postal Address</label>
+                                            <input type="text" th:field="*{postalAddress}" class="form-control" placeholder="P.O. Box 1234, Dar es Salaam" id="postalAddress"/>
+                                        </div>
+                                    </div>
+
+                                    <h5 class="card-title mt-4 fw-semibold">Directors Information</h5>
+                                    <hr>
+                                    <div class="row g-3 border p-2 rounded">
+                                        <div class="col-md-6 border-end required">
+                                            <h6>Director 1</h6>
+                                            <input type="text" class="form-control mb-2" placeholder="Full Name" name="dir1_name" id="dir1_name">
+                                            <input type="text" class="form-control mb-2" placeholder="NIDA Number" name="dir1_nida" id="dir1_nida">
+                                            <input type="text" class="form-control" placeholder="Phone Number" name="dir1_phone" id="dir1_phone">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Director 2</h6>
+                                            <input type="text" class="form-control mb-2" placeholder="Full Name" name="dir2_name" id="dir2_name">
+                                            <input type="text" class="form-control mb-2" placeholder="NIDA Number" name="dir2_nida" id="dir2_nida">
+                                            <input type="text" class="form-control" placeholder="Phone Number" name="dir2_phone" id="dir2_phone">
+                                        </div>
+                                    </div>
+
+                                    <h5 class="card-title mt-4 fw-semibold">Applicant Details</h5>
+                                    <hr>
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label>Applicant Name</label>
+                                            <input type="text" class="form-control" name="app_name" id="app_name">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label>Surveyor Number</label>
+                                            <input type="text" class="form-control" name="surveyor_no" id="surveyor_no">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label>MSISDN (Phone)</label>
+                                            <input type="text" class="form-control" name="app_msisdn" id="app_msisdn">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane p-3" id="documents" role="tabpanel">
+                                    <div class="row mb-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Firm Type</label>
+                                            <select class="form-select" th:disabled="${firm.firmId != null}">
+                                                <option value="LOCAL">Local (Tanzania Registered)</option>
+                                                <option value="FOREIGN">Foreign (International Entity)</option>
+                                            </select>
+                                            <small class="text-muted" th:if="${firm.firmId != null}">Firm type cannot be changed once registered.</small>
+                                        </div>
+                                    </div>
+                                    <table class="table table-striped table-hover table-bordered">
+                                        <thead class="table-light">
+                                        <tr>
+                                            <th>Document Name</th>
+                                            <th>File Type</th>
+                                            <th>Upload Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr th:if="${#lists.isEmpty(documents)}"><td colspan="4" class="text-center">No documents uploaded</td></tr>
+                                        <tr th:each="doc : ${documents}">
+                                            <td th:text="${doc.name}"></td>
+                                            <td th:text="${doc.type}"></td>
+                                            <td th:text="${doc.date}"></td>
+                                            <td><a href="#" class="btn btn-sm btn-info">View</a></td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="tab-pane p-3" id="invoices" role="tabpanel">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="fw-semibold">Invoices & Payments</h5>
+                                        <hr>
+                                        <div class="btn-group" role="group">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm">All</button>
+                                            <button type="button" class="btn btn-outline-success btn-sm">Paid</button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm">Unpaid</button>
+                                        </div>
+                                    </div>
+                                    <table class="table table-striped table-hover table-bordered">
+                                        <thead class="table-light">
+                                        <tr>
+                                            <th>Control Number</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Receipt</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="tab-pane p-3" id="comment" role="tabpanel">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <label class="form-label fw-semibold">Remarks / Comments</label>
+                                            <textarea class="form-control" rows="5" minlength="100" placeholder="Type at least 100 characters..." required></textarea>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">Change Status</label>
+                                            <select class="form-select  border-primary">
+                                                <option value="APPROVED">Approved</option>
+                                                <option value="RETURNED">Returned</option>
+                                                <option value="REJECTED">Rejected</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions mt-4 border-top pt-3">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-check"></i> <span th:text="${firm.firmId == null ? 'Save' : 'Update Firm'}"></span>
+                                </button>
+                                <a th:href="@{/actors/firms}" class="btn btn-inverse">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

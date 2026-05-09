@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Audit Trail')}"></head>
+<body class="shell">
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+<div class="main">
+  <header th:replace="~{fragments/layout :: topbar('Audit Trail', 'Immutable system event log (CM-05)')}"></header>
+  <div class="content">
+
+    <!-- ── Filter form (TC-CM05-03) ─────────────────────────────────── -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <form method="get" th:action="@{/audit}" class="form-grid" th:object="${filter}">
+          <div class="form-group">
+            <label>Performed By</label>
+            <input type="text" name="performedBy" th:value="${filter.filterPerformedBy}"
+                   placeholder="Username or email"/>
+          </div>
+          <div class="form-group">
+            <label>Action</label>
+            <select name="action">
+              <option value="">All actions</option>
+              <option th:each="a : ${actions}" th:value="${a}" th:text="${a}"
+                      th:selected="${a == filter.filterAction}"></option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>From</label>
+            <input type="datetime-local" name="from"
+                   th:value="${filter.filterFrom != null ?
+                     #temporals.format(filter.filterFrom,'yyyy-MM-dd''T''HH:mm') : ''}"/>
+          </div>
+          <div class="form-group">
+            <label>To</label>
+            <input type="datetime-local" name="to"
+                   th:value="${filter.filterTo != null ?
+                     #temporals.format(filter.filterTo,'yyyy-MM-dd''T''HH:mm') : ''}"/>
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;gap:8px">
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a th:href="@{/audit}" class="btn btn-outline">Reset</a>
+            <a th:href="@{/audit/export(performedBy=${filter.filterPerformedBy},
+                         action=${filter.filterAction},from=${filter.filterFrom},to=${filter.filterTo})}"
+               class="btn btn-outline">⬇ Export CSV</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Audit Log</span>
+        <span class="text-muted text-sm">
+          Append-only · No updates or deletes (TC-CM05-02)
+        </span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Timestamp</th><th>User</th><th>Action</th>
+            <th>Entity</th><th>Entity ID</th><th>IP</th>
+          </tr></thead>
+          <tbody>
+            <tr th:each="log : ${auditPage}">
+              <td style="font-family:monospace;font-size:12px;white-space:nowrap"
+                  th:text="${#temporals.format(log.performedAt,'dd MMM yyyy HH:mm:ss')}"></td>
+              <td><strong th:text="${log.performedBy ?: '—'}"></strong></td>
+              <td>
+                <span class="badge"
+                      th:classappend="${#strings.contains(log.action.name(),'APPROVED')} ? 'badge-approved' :
+                                     (${#strings.contains(log.action.name(),'REJECTED')} ? 'badge-rejected' :
+                                     (${#strings.contains(log.action.name(),'OPENED')} ? 'badge-open' :
+                                      'badge-closed'))"
+                      th:text="${log.action}"></span>
+              </td>
+              <td class="text-muted text-sm" th:text="${log.entityType}"></td>
+              <td style="font-family:monospace;font-size:11px;color:var(--muted)"
+                  th:text="${#strings.abbreviate(log.entityId, 16)}"></td>
+              <td class="text-muted text-sm" th:text="${log.ipAddress ?: '—'}"></td>
+            </tr>
+            <tr th:if="${auditPage.isEmpty()}">
+              <td colspan="6" class="empty-state">No audit entries match the filter.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div th:replace="~{fragments/layout :: pagination(${auditPage}, '/audit')}"></div>
+  </div>
+</div>
+</body>
+</html>

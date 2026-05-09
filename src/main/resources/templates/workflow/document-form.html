@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Add Document',
+      content=~{::main})}">
+<head>
+    <title>Add Document</title>
+</head>
+<body>
+
+<div id="content">
+    <main  class="container-fluid card">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card card-outline-info">
+                    <div class="card-header">
+                        <h4 class="m-b-0 text-white" th:text="${document.documentId == null ? 'New Document' : 'Edit Document: ' + document.title}"></h4>
+                    </div>
+
+                    <div class="card-body">
+                        <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+                            [[${errorMessage}]]
+                        </div>
+
+                        <form th:action="@{/workflows/documents}"
+                              th:object="${document}" method="post">
+                            <div class="form-body">
+                                <h4  class="card-title"> Document Info</h4>
+                                <hr>
+                            </div>
+
+                            <div class="row p-t-20">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="title" class="form-label">Document Title:</label>
+                                        <input type="text" id="title" th:field="*{title}" class="form-control" required placeholder="e.g., Annual Financial Report" />
+                                        <div th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="invalid-feedback d-block"></div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="format" class="form-label">Document Format:</label>
+                                        <select id="format" th:field="*{format}" class="form-control custom-select" required>
+                                            <option value="">-- Select Format --</option>
+                                            <option th:each="formatOption : ${documentFormats}"
+                                                    th:value="${formatOption}"
+                                                    th:text="${formatOption}"></option>
+                                        </select>
+                                        <div th:if="${#fields.hasErrors('format')}" th:errors="*{format}" class="invalid-feedback d-block"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row p-t-20">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="type" class="form-label">Document Type:</label>
+                                        <select id="type" th:field="*{documentType}" class="form-control custom-select" required>
+                                            <option value="">-- Select Type --</option>
+                                            <option th:each="typeOption : ${documentTypes}"
+                                                    th:value="${typeOption}"
+                                                    th:text="${typeOption}">
+
+                                            </option>
+                                        </select>
+                                        <div th:if="${#fields.hasErrors('documentType')}" th:errors="*{documentType}" class="invalid-feedback d-block"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="description" class="form-label">Description:</label>
+                                        <textarea id="description" th:field="*{description}" class="form-control" rows="3" placeholder="Brief summary of the document purpose."></textarea>
+                                        <div th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="invalid-feedback d-block"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-4">
+                                <div class="col-12 text-start">
+                                    <a th:href="@{/workflows/documents}" class="btn btn-inverse">Cancel</a>
+                                    <button type="submit" class="btn btn-primary" th:text="${document.documentId == null ? 'Create Document' : 'Save Changes'}">Save</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

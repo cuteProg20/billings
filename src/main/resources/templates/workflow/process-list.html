@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Process Definitions',
+      content=~{::main})}">
+<head>
+    <title>Process Definitions</title>
+    <style>
+        /* General styles are assumed loaded by the base layout */
+    </style>
+</head>
+<body>
+
+<div id="content">
+    <main  class="container-fluid card">
+        <h1 class="mb-4">Workflow Processes</h1>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a th:href="@{/workflows/processes/new}" class="btn btn-primary">
+                <i class="ti ti-plus me-2"></i> Create New Process
+            </a>
+
+            <form th:action="@{/workflows/processes}" method="get" class="d-flex gap-2">
+                <input type="search" name="search" th:value="${searchTerm}"
+                       class="form-control me-2" style="width: 250px;"
+                       placeholder="Search Process ..."/>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+
+        <table class="table table-hover table-striped table-custom">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>
+                    <a th:href="@{/workflows/processes(page=${processPage.number}, size=${processPage.size}, sort='name,' + (${processPage.sort.toString().contains('name: ASC') ? 'desc' : 'asc'}), search=${searchTerm})}"
+                       class="text-decoration-none text-dark">
+                        Process Name
+                    </a>
+                </th>
+                <th>Display Name</th>
+                <th>Date Created</th>
+                <th style="width: 15%;">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="process, processStat : ${processPage.content}">
+                <td th:text="${processStat.count}"></td>
+                <td th:text="${process.name}">APP_FLOW</td>
+                <td th:text="${process.displayName}">Application Workflow</td>
+                <td th:text="${#temporals.format(process.createdAt, 'dd-MM-yyyy HH:mm')}">2025-01-01</td>
+
+                <td class="actions">
+                    <div class="dropdown" style="display: inline-block;">
+                        <button class="btn btn-sm btn-info dropdown-toggle"
+                                type="button"
+                                th:id="${'processActionsDropdown_' + process.processId}"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                            <i class="fas fa-cog"></i> Actions
+                        </button>
+                        <ul class="dropdown-menu" th:aria-labelledby="${'processActionsDropdown_' + process.processId}">
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/workflows/processes/edit/{processId}(processId=${process.processId})}"
+                                   title="Edit core details and display name.">
+                                    <i class="fas fa-edit me-2"></i> Edit Details
+                                </a>
+                            </li>
+
+                            <li><hr class="dropdown-divider"></li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/workflows/process-documents/process/{processId}(processId=${process.processId})}"
+                                   title="Configure the documents required for this process."
+                                   style="color: #007bff;">
+                                    <i class="fas fa-file-alt me-2"></i> Assign Attachment
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/workflows/approval-stages/list/{processId}(processId=${process.processId})}"
+                                   title="Add or configure sequential approval stages."
+                                   style="color: #28a745;">
+                                    <i class="fas fa-sitemap me-2"></i> Approval Stages
+                                </a>
+                            </li>
+
+                            <li><hr class="dropdown-divider"></li>
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div th:if="${processPage.totalPages > 0}" class="d-flex justify-content-between align-items-center mt-4">
+
+            <div class="text-muted small">
+                Showing
+                <span th:text="${processPage.totalElements == 0 ? 0 : (processPage.number * processPage.size + 1)}">1</span>
+                to
+                <span th:text="${(processPage.number + 1) * processPage.size > processPage.totalElements ? processPage.totalElements : (processPage.number + 1) * processPage.size}">10</span>
+                of <span th:text="${processPage.totalElements}">50</span> entries
+            </div>
+
+            <nav aria-label="Page navigation">
+                <ul class="pagination mb-0">
+
+                    <li class="page-item" th:classappend="${!processPage.hasPrevious()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/processes(page=${processPage.number - 1}, search=${searchTerm})}"
+                           aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    <li class="page-item"
+                        th:each="pageNumber : ${#numbers.sequence(0, processPage.totalPages - 1)}"
+                        th:classappend="${pageNumber == processPage.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/processes(page=${pageNumber}, search=${searchTerm})}"
+                           th:text="${pageNumber + 1}">1</a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${!processPage.hasNext()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/processes(page=${processPage.number + 1}, search=${searchTerm})}"
+                           aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+</body>
+</html>

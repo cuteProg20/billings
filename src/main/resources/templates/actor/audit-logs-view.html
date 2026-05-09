@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Audit Log Detail',
+      content=~{::main})}">
+<head>
+  <title>Audit Log Detail</title>
+</head>
+<body>
+<div id="content">
+  <main class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+          <a th:href="@{/audit-logs}">Audit Logs</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page"
+            th:text="'Log #' + ${auditLog.id}">
+        </li>
+      </ol>
+    </nav>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 class="mb-0">
+        Audit Log
+        <span class="text-muted fs-5"
+              th:text="'#' + ${auditLog.id}">
+        </span>
+      </h1>
+      <a th:href="@{/audit-logs}" class="btn btn-outline-secondary">
+        <i class="ti ti-arrow-left me-1"></i> Back to List
+      </a>
+    </div>
+    <div class="row g-4">
+      <!-- Left column -->
+      <div class="col-md-7">
+        <!-- Action & Entity card -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="card-title mb-0">
+              <i class="ti ti-activity me-2"></i>Action Details
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-sm-4 text-muted fw-semibold">Action</div>
+              <div class="col-sm-8">
+                <span class="badge fs-6"
+                      th:classappend="${auditLog.action?.name() == 'CREATE'}  ? 'bg-success'   :
+                                      (${auditLog.action?.name() == 'UPDATE'}  ? 'bg-primary'   :
+                                      (${auditLog.action?.name() == 'DELETE'}  ? 'bg-danger'    :
+                                      (${auditLog.action?.name() == 'VIEW'}    ? 'bg-secondary' :
+                                      (${auditLog.action?.name() == 'APPROVE'} ? 'bg-info'      :
+                                      (${auditLog.action?.name() == 'REJECT'}  ? 'bg-warning'   : 'bg-dark')))))"
+                      th:text="${auditLog.action}">
+                </span>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-sm-4 text-muted fw-semibold">Entity</div>
+              <div class="col-sm-8" th:text="${auditLog.entityName}"></div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-sm-4 text-muted fw-semibold">Resource Type</div>
+              <div class="col-sm-8" th:text="${auditLog.entityName}"></div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-sm-4 text-muted fw-semibold">Resource Name</div>
+              <div class="col-sm-8">
+                <span th:text="${auditLog.resourceName != null ? auditLog.resourceName : '—'}"></span>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-4 text-muted fw-semibold">Timestamp</div>
+              <div class="col-sm-8">
+                <div th:text="${#temporals.format(auditLog.createdAt, 'dd MMMM yyyy')}"></div>
+                <small class="text-muted"
+                       th:text="${#temporals.format(auditLog.createdAt, 'HH:mm:ss')}">
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Description card -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="card-title mb-0">
+              <i class="ti ti-notes me-2"></i>Description
+            </h5>
+          </div>
+          <div class="card-body">
+            <p class="mb-0"
+               th:text="${auditLog.description != null ? auditLog.description : 'No description recorded.'}">
+            </p>
+          </div>
+        </div>
+      </div>
+      <!-- Right column -->
+      <div class="col-md-5">
+        <!-- Performed by card -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="card-title mb-0">
+              <i class="ti ti-user me-2"></i>Performed By
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <!-- Avatar initials circle -->
+              <div class="rounded-circle bg-primary text-white d-flex align-items-center
+                           justify-content-center fw-semibold"
+                   style="width: 48px; height: 48px; font-size: 16px; flex-shrink: 0;"
+                   th:text="${auditLog.performedByFullName != null
+                              ? #strings.toUpperCase(#strings.substring(auditLog.performedByFullName, 0, 1))
+                                + (#strings.contains(auditLog.performedByFullName, ' ')
+                                   ? #strings.toUpperCase(#strings.substring(auditLog.performedByFullName,
+                                        #strings.indexOf(auditLog.performedByFullName, ' ') + 1,
+                                        #strings.indexOf(auditLog.performedByFullName, ' ') + 2))
+                                   : '')
+                              : '?'}">
+              </div>
+              <div>
+                <div class="fw-semibold"
+                     th:text="${auditLog.performedByFullName != null ? auditLog.performedByFullName : '—'}">
+                </div>
+                <small class="text-muted"
+                       th:text="${auditLog.performedByEmail != null ? auditLog.performedByEmail : ''}">
+                </small>
+              </div>
+            </div>
+
+            <div class="row mb-2">
+              <div class="col-5 text-muted">User ID</div>
+              <div class="col-7"
+                   th:text="${auditLog.performedById != null ? auditLog.performedById : '—'}">
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Record metadata card -->
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title mb-0">
+              <i class="ti ti-info-circle me-2"></i>Record Info
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row mb-2">
+              <div class="col-5 text-muted">Log ID</div>
+              <div class="col-7" th:text="${auditLog.id}"></div>
+            </div>
+            <div class="row mb-2">
+              <div class="col-5 text-muted">Resource ID</div>
+              <div class="col-7"
+                   th:text="${auditLog.entityNameId != null ? auditLog.entityNameId : '—'}">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-5 text-muted">Recorded at</div>
+              <div class="col-7">
+                <div th:text="${#temporals.format(auditLog.createdAt, 'dd-MM-yyyy HH:mm')}"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

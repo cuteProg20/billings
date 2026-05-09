@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Case Board')}"></head>
+<body class="shell">
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+<div class="main">
+  <header th:replace="~{fragments/layout :: topbar('Disciplinary Cases', 'Case board')}"></header>
+  <div class="content">
+    <div th:replace="~{fragments/layout :: flashes}"></div>
+
+    <div class="flex-between mb-4">
+      <a th:href="@{/compliance/cases/list}" class="btn btn-outline">☰ List View</a>
+      <a th:href="@{/compliance/cases/new}"  class="btn btn-danger">+ Open Case</a>
+    </div>
+
+    <!-- ── Kanban columns (TC-CM04-03) ──────────────────────────────── -->
+    <div class="kanban">
+
+      <!-- OPEN -->
+      <div class="kanban-col">
+        <div class="kanban-col-header">
+          <span class="kanban-col-title" style="color:var(--info)">Open</span>
+          <span class="kanban-count" th:text="${statusCounts['OPEN'] ?: 0}">0</span>
+        </div>
+        <div th:each="c : ${openCases}">
+          <a th:href="@{/compliance/cases/{id}(id=${c.disciplinaryCaseId})}" class="case-card">
+            <div class="case-card-num" th:text="${c.caseNumber}"></div>
+            <div class="case-card-name" th:text="${c.surveyorFullName}"></div>
+            <div class="case-card-date" th:text="${c.surveyorLicenseNumber}"></div>
+            <div class="case-card-date mt-2"
+                 th:text="${#temporals.format(c.openedAt,'dd MMM yyyy')}"></div>
+          </a>
+        </div>
+      </div>
+
+      <!-- INVESTIGATION -->
+      <div class="kanban-col">
+        <div class="kanban-col-header">
+          <span class="kanban-col-title" style="color:var(--warn)">Investigation</span>
+          <span class="kanban-count" th:text="${statusCounts['INVESTIGATION'] ?: 0}">0</span>
+        </div>
+        <div th:each="c : ${investigationCases}">
+          <a th:href="@{/compliance/cases/{id}(id=${c.disciplinaryCaseId})}" class="case-card">
+            <div class="case-card-num" th:text="${c.caseNumber}"></div>
+            <div class="case-card-name" th:text="${c.surveyorFullName}"></div>
+            <div class="case-card-date" th:text="${c.surveyorLicenseNumber}"></div>
+          </a>
+        </div>
+      </div>
+
+      <!-- SUSPENDED -->
+      <div class="kanban-col">
+        <div class="kanban-col-header">
+          <span class="kanban-col-title" style="color:var(--danger)">Suspended</span>
+          <span class="kanban-count" th:text="${statusCounts['SUSPENDED'] ?: 0}">0</span>
+        </div>
+        <div th:each="c : ${suspendedCases}">
+          <a th:href="@{/compliance/cases/{id}(id=${c.disciplinaryCaseId})}" class="case-card">
+            <div class="case-card-num" th:text="${c.caseNumber}"></div>
+            <div class="case-card-name" th:text="${c.surveyorFullName}"></div>
+            <div th:if="${c.outcome}" class="mt-2">
+              <span class="badge badge-suspended" th:text="${c.outcome.decisionType}"></span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- APPEAL -->
+      <div class="kanban-col">
+        <div class="kanban-col-header">
+          <span class="kanban-col-title" style="color:var(--purple)">Appeal</span>
+          <span class="kanban-count" th:text="${statusCounts['APPEAL'] ?: 0}">0</span>
+        </div>
+        <div th:each="c : ${appealCases}">
+          <a th:href="@{/compliance/cases/{id}(id=${c.disciplinaryCaseId})}" class="case-card">
+            <div class="case-card-num" th:text="${c.caseNumber}"></div>
+            <div class="case-card-name" th:text="${c.surveyorFullName}"></div>
+          </a>
+        </div>
+      </div>
+
+      <!-- CLOSED -->
+      <div class="kanban-col">
+        <div class="kanban-col-header">
+          <span class="kanban-col-title" style="color:var(--muted)">Closed</span>
+          <span class="kanban-count" th:text="${statusCounts['CLOSED_ACTIONED'] ?: 0}">0</span>
+        </div>
+        <div th:each="c : ${closedCases}">
+          <a th:href="@{/compliance/cases/{id}(id=${c.disciplinaryCaseId})}" class="case-card">
+            <div class="case-card-num" th:text="${c.caseNumber}"></div>
+            <div class="case-card-name" th:text="${c.surveyorFullName}"></div>
+            <div class="case-card-date"
+                 th:text="${c.closedAt != null ? #temporals.format(c.closedAt,'dd MMM yyyy') : ''}"></div>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>

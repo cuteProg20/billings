@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title=${service.serviceId == null ? 'Add Service' : 'Edit Service'},
+      content=~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${service.serviceId == null ? 'Create New Service' : 'Edit Service'}"></title>
+    <style>
+        .bootstrap-tagsinput {
+            width: 100% !important;
+            min-height: 42px;
+            padding: 6px 8px !important;
+            line-height: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+        }
+
+        .bootstrap-tagsinput input {
+            width: auto !important;
+            min-width: 120px;
+        }
+
+        .bootstrap-tagsinput .tag {
+            background-color: #007bff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-right: 4px;
+            margin-bottom: 4px;
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .bootstrap-tagsinput .tag [data-role="remove"] {
+            margin-left: 6px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+
+<body>
+<div id="content">
+    <main class="container-fluid card dashboard-main mt-4">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card card-outline-info shadow-sm">
+                    <div class="card-header">
+                        <h3 class="m-b-0 text-white"
+                            th:text="${service.serviceId == null ? 'Define New Service Offering' : 'Edit Service: ' + service.name}">
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+
+                        <!-- Unified Form for Add/Edit -->
+                        <form th:object="${service}"
+                              th:action="${service.serviceId == null} ? @{/workflows/services} : @{'/workflows/services/' + ${service.serviceId}}"
+                              method="post">
+
+                            <input type="hidden" th:field="*{serviceId}" />
+
+                            <div class="form-body">
+                                <h4 class="card-title">Service Information</h4>
+                                <hr>
+
+                                <!-- Basic Info -->
+                                <div class="row pt-3">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="name" class="form-label">Service Name:</label>
+                                            <input type="text" id="name" th:field="*{name}" class="form-control"
+                                                   placeholder="e.g., Land Inspection Fee" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="description" class="form-label">Description:</label>
+                                            <textarea id="description" th:field="*{description}" class="form-control"
+                                                      rows="3" placeholder="Brief description of the service..."></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Catalogue Group and Fee Structure -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="catalogueCode" class="form-label">Catalogue Group:</label>
+                                            <select id="catalogueCode" th:field="*{catalogueCode}"
+                                                    class="form-control custom-select" required>
+                                                <option value="" disabled selected>-- Select Catalogue --</option>
+                                                <option th:each="cat : ${catalogues}"
+                                                        th:value="${cat.code}"
+                                                        th:text="${cat.name} + ' (' + ${cat.code} + ')'">
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="feeStructureId" class="form-label">Default Fee Structure:</label>
+                                            <select id="feeStructureId" th:field="*{feeStructureId}"
+                                                    class="form-control custom-select" required>
+                                                <option value="" disabled selected>-- Select Fee Structure --</option>
+                                                <option th:each="fs : ${feeStructures}"
+                                                        th:value="${fs.feeStructureId}"
+                                                        th:text="${'' + fs.feeTypeName + ' (TZS ' + #numbers.formatDecimal(fs.amountTZS, 0, 'COMMA', 2, 'POINT') + ')'}">
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Process Flow and Authorized Roles -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="processId" class="form-label">Associated Process Flow:</label>
+                                            <select id="processId" th:field="*{processId}"
+                                                    class="form-control custom-select" required>
+                                                <option value="" disabled selected>-- Select Process --</option>
+                                                <option th:each="proc : ${processes}"
+                                                        th:value="${proc.processId}"
+                                                        th:text="${proc.displayName}">
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+<!--                                    <div class="col-md-6">-->
+<!--                                        <div class="form-group">-->
+<!--                                            <label for="roleIds" class="form-label">Authorized Roles:</label>-->
+<!--                                            <select id="roleIds"-->
+<!--                                                    th:field="*{roleIds}"-->
+<!--                                                    class="form-control"-->
+<!--                                                    multiple-->
+<!--                                                    data-role="tagsinput">-->
+<!--                                                <option th:each="role : ${allRoles}"-->
+<!--                                                        th:value="${role.roleId}"-->
+<!--                                                        th:text="${role.name} + ' (ID: ' + ${role.roleId} + ')'">-->
+<!--                                                </option>-->
+<!--                                            </select>-->
+<!--                                        </div>-->
+<!--                                    </div>-->
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">Authorized Roles:</label>
+
+                                            <!-- Container for checkboxes with scroll if needed -->
+                                            <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                                                <div th:each="role : ${allRoles}" class="form-check">
+                                                    <input class="form-check-input"
+                                                           type="checkbox"
+                                                           th:value="${role.roleId}"
+                                                           th:field="*{roleIds}"
+                                                           th:id="'role_' + ${role.roleId}" />
+                                                    <label class="form-check-label"
+                                                           th:for="'role_' + ${role.roleId}"
+                                                           th:text="${role.name} + ' (ID: ' + ${role.roleId} + ')'">
+                                                        Role Name (ID: 123)
+                                                    </label>
+                                                </div>
+
+                                                <!-- Optional: message when no roles available -->
+                                                <div th:if="${#lists.isEmpty(allRoles)}" class="text-muted small">
+                                                    No roles available.
+                                                </div>
+                                            </div>
+
+                                            <!-- Optional: helper text or validation message -->
+                                            <small class="form-text text-muted">
+                                                Select one or more roles for authorization.
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Assuming this is inside your main form with th:object="${service}" or "${serviceDto}" -->
+
+
+                                <!-- Buttons -->
+                                <div class="row mt-4">
+                                    <div class="col-12 text-start">
+                                        <a th:href="@{/workflows/services}" class="btn btn-inverse me-2">Cancel</a>
+                                        <button type="submit" class="btn btn-primary"
+                                                th:text="${service.serviceId == null ? 'Save Service' : 'Update Service'}">
+                                            Save
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div> <!-- /form-body -->
+                        </form>
+
+                    </div> <!-- /card-body -->
+                </div> <!-- /card -->
+            </div> <!-- /col -->
+        </div> <!-- /row -->
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+        title='Registration',
+        content=~{::main}
+      )}">
+<body>
+    <main class="container-fluid card">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-outline-info shadow-sm">
+                    <div class="card-header bg-info">
+                        <h3 class="mb-0 text-white font-medium"> Individual Professional Registration </h3>
+                    </div>
+
+                    <div class="card-body bg-light border-bottom">
+                        <div class="wizard-navigation-wrapper mx-auto" style="max-width: 700px;">
+                            <div class="position-relative">
+                                <div class="progress progress-line-custom">
+                                    <div class="progress-bar bg-primary" id="stepProgress" role="progressbar" style="width: 0%;"></div>
+                                </div>
+
+                                <div class="d-flex justify-content-between position-relative" style="z-index: 2;">
+                                    <div class="step-node active" id="node1">1</div>
+                                    <div class="step-node" id="node2">2</div>
+                                    <div class="step-node" id="node3">3</div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-2">
+                                <span class="wizard-label text-start">Personal Details</span>
+                                <span class="wizard-label text-center">Professional Info</span>
+                                <span class="wizard-label text-end">Upload Documents</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        <form th:action="@{/actors/surveyors}" th:object="${surveyor}" method="post" enctype="multipart/form-data" id="regForm" novalidate>
+                            <input type="hidden" name="entityType" value="INDIVIDUAL"/>
+
+                            <div class="step-content" id="step1">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="form-label required">First Name</label>
+                                            <input type="text" th:field="*{firstName}" class="form-control" required placeholder="E.g. John" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="form-label required">Middle Name</label>
+                                            <input type="text" th:field="*{middleName}" class="form-control" required placeholder="E.g. Isack"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="form-label required">Last Name</label>
+                                            <input type="text" th:field="*{lastName}" class="form-control" required placeholder="E.g. Doe"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label required">Email Address</label>
+                                            <input type="email" th:field="*{email}" class="form-control" required/>
+                                        </div>
+                                    </div>
+                                    <div  class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label required">Phone Number</label>
+                                            <input type="text" th:field="*{phone}" class="form-control" required/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end mt-4">
+                                        <a th:href="@{/actors/surveyors}" class="btn btn-secondary me-2">Cancel</a>
+                                        <button type="button" class="btn btn-primary px-4" onclick="nextStep(2)">Next Step &rarr;</button>
+                                    </div>
+                                </div>
+
+                       <div class="step-content d-none" id="step2">
+                                <div class="row mb-4">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="categorySelect" class="form-label required fw-bold">
+                                                Registration Category
+                                            </label>
+                                            <select th:field="*{category}"
+                                                    class="form-select border-primary shadow-sm"
+                                                    id="categorySelect"
+                                                    required
+                                                    aria-describedby="categoryHelp"
+                                                    onchange="updateIndividualFlow()">
+
+                                                <option value="" disabled selected>&#45;&#45; Select your registration category &#45;&#45;</option>
+
+                                                <option th:each="cat : ${registrationCategories}"
+                                                        th:value="${cat.name()}"
+                                                        th:text="${cat.label}"
+                                                        th:selected="${cat.name() == #strings.toString(surveyor?.category?.name())}"
+                                                        th:attr="data-label=${cat.label}">
+                                                    ${cat.label}
+                                                </option>
+                                            </select>
+
+                                            <small id="categoryHelp" class="form-text text-muted">
+                                                Choose the category that best matches your current professional status.
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6" id="nidSection">
+                                        <div class="form-group">
+                                            <label class="form-label required ">National ID (NID)</label>
+                                            <input type="text" th:field="*{nin}" id="ninInput" class="form-control" required placeholder="E.g 19921010100001000110"/>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <hr class="my-4 opacity-25">
+
+                                <div class="row g-4" id="dynamicProfessionalArea">
+                                    <div class="col-md-6" id="tempoDetails">
+                                        <div class="form-group">
+                                            <label class="form-label required ">Passport Number</label>
+                                            <input type="text" th:field="*{passportNumber}" id="passportInput" class="form-control" placeholder="E.g TA10000"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6" id="countrySection">
+                                        <div class="form-group">
+                                            <label class="form-label required ">Country of Origin</label>
+                                            <input type="text" th:field="*{countryOfOrigin}" id="countryInput" class="form-control"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label required ">Tax ID (TIN)</label>
+                                            <input type="text" th:field="*{tin}" class="form-control" required placeholder="Enter 9-digit TIN"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6" id="employmentSection">
+                                        <div class="form-group">
+                                            <label class="form-label ">Employment Status</label>
+                                            <select th:field="*{employmentStatus}" class="form-select" id="employmentSelect" onchange="toggleEmployerFields()">
+                                                <option value="NOT_EMPLOYED">Not Employed</option>
+                                                <option value="EMPLOYED">Employed</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div id="employerFields" class="col-12 d-none">
+                                        <div class="card bg-light border-0 shadow-sm">
+                                            <div class="card-body row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label required ">Employer Name</label>
+                                                    <input type="text" th:field="*{employerName}" id="empName" class="form-control" />
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label required ">Employer Street Address</label>
+                                                    <input type="text" th:field="*{employerStreet}" id="empStreet" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="academicSection" class="col-12 d-none">
+                                        <div class="card bg-light border-0 shadow-sm">
+
+                                            <div class="row g-4 mb-4">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label required fw-bold text-dark">University / Institution</label>
+                                                        <div class="input-group">
+                                                            <span class="input-group-text bg-light"><i class="fas fa-university text-primary"></i></span>
+                                                            <input type="text"
+                                                                   th:field="*{university}"
+                                                                   id="universityInput"
+                                                                   class="form-control border-primary shadow-sm"
+                                                                   list="universityOptions"
+                                                                   placeholder="e.g. Ardhi University"
+                                                                   required>
+                                                        </div>
+                                                        <datalist id="universityOptions">
+                                                            <option th:each="uni : ${@surveyorUniversityValidator.universityNames}"
+                                                                    th:value="${uni}"
+                                                                    th:text="${uni}"></option>
+                                                        </datalist>
+                                                        <div class="form-text small text-muted">Start typing to see TCU accredited institutions.</div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label required fw-bold text-dark">Course Name</label>
+                                                        <div class="input-group">
+                                                            <span class="input-group-text bg-light"><i class="fas fa-graduation-cap text-primary"></i></span>
+                                                            <input type="text"
+                                                                   th:field="*{courseName}"
+                                                                   id="courseNameInput"
+                                                                   class="form-control border-primary shadow-sm"
+                                                                   list="courseOptions"
+                                                                   placeholder="e.g. BSc. Geomatics"
+                                                                   required>
+                                                        </div>
+                                                        <datalist id="courseOptions">
+                                                            <option th:each="course : ${@surveyorUniversityValidator.coreSurveyingPrograms}"
+                                                                    th:value="${course}"
+                                                                    th:text="${course}"></option>
+                                                            <option th:each="degree : ${@surveyorUniversityValidator.bachelorDegreeFields}"
+                                                                    th:value="${degree}"
+                                                                    th:text="${degree}"></option>
+                                                        </datalist>
+                                                        <div class="form-text small text-muted">Select your primary discipline or surveying course.</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+                                    <button type="button" class="btn btn-inverse px-4" onclick="nextStep(1)">
+                                        <i class="fas fa-arrow-left me-2"></i> Previous
+                                    </button>
+                                    <div>
+                                        <a th:href="@{/actors/surveyors}" class="btn btn-secondary text-muted me-2 text-decoration-none">Cancel</a>
+                                        <button type="button" class="btn btn-primary px-5 " onclick="nextStep(3)">
+                                            Next Step <i class="fas fa-arrow-right ms-2"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="step-content d-none" id="step3">
+                                <div class="row mb-4">
+                                    <div class="alert alert-warning mb-4 small">
+                                        <i class="bi bi-exclamation-triangle-fill me-2"></i> Ensure all documents are clear and do not exceed 5MB.
+                                    </div>
+
+                                    <div id="dynamicUploadContainer" class="row g-4">
+                                    </div>
+
+                                    <div class="d-flex justify-content-between mt-5">
+                                        <button type="button" class="btn btn-inverse px-4" onclick="nextStep(2)">&larr; Previous</button>
+                                        <div>
+                                            <a  th:href="@{/actors/surveyors}" class="btn btn-secondary me-2">Cancel</a>
+                                            <button type="submit" class="btn btn-primary px-5 fw-bold text-white">Submit Application</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${pageTitle} + ' — SRLIS'">SRLIS</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+
+<nav th:fragment="sidebar" class="sidebar">
+  <div class="sidebar-logo">
+    SRLIS <span>BCLS Tanzania</span>
+  </div>
+
+  <div class="nav-section">Compliance</div>
+
+  <a th:href="@{/cpd/dashboard/{id}(id=${surveyorId})}"
+     th:if="${surveyorId != null}"
+     th:classappend="${#vars.request != null and #vars.request.requestURI.startsWith('/cpd')} ? 'active'"
+     class="nav-item">
+    <span class="nav-icon">📋</span> CPD Tracker
+  </a>
+
+  <a th:href="@{/cases}"
+     th:classappend="${#vars.request != null and #vars.request.requestURI.startsWith('/cases')} ? 'active'"
+     class="nav-item">
+    <span class="nav-icon">⚖️</span> Disciplinary Cases
+  </a>
+
+  <a th:href="@{/audit}"
+     th:classappend="${#vars.request != null and #vars.request.requestURI.startsWith('/audit')} ? 'active'"
+     class="nav-item" sec:authorize="hasRole('ADMIN')">
+    <span class="nav-icon">🔒</span> Audit Trail
+  </a>
+
+  <div class="nav-section">Reports</div>
+
+  <a th:href="@{/reports/compliance}"
+     th:classappend="${#vars.request != null and #vars.request.requestURI.startsWith('/reports')} ? 'active'"
+     class="nav-item">
+    <span class="nav-icon">📈</span> Board Report
+  </a>
+</nav>
+
+<header th:fragment="topbar(pageTitle, pageSubtitle)" class="topbar">
+  <div>
+    <div class="topbar-title" th:text="${pageTitle}">Page Title</div>
+    <div class="topbar-sub" th:text="${pageSubtitle}">Subtitle</div>
+  </div>
+  <div class="topbar-right">
+    <span class="text-muted text-sm" sec:authentication="name">User</span>
+    <div class="avatar"
+         th:text="${#strings.substring(#authentication.name, 0, 2).toUpperCase()}">SA</div>
+  </div>
+</header>
+
+<div th:fragment="flashes">
+  <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+  <div th:if="${warningMessage}" class="alert alert-warning" th:text="${warningMessage}"></div>
+  <div th:if="${infoMessage}" class="alert alert-info" th:text="${infoMessage}"></div>
+</div>
+
+<nav th:fragment="pagination(page, baseUrl)" class="pagination-bar" th:if="${page.totalPages > 1}">
+  <a th:href="${baseUrl + '?page=' + (page.number - 1)}"
+     th:if="${page.hasPrevious()}" class="btn btn-outline btn-sm">← Previous</a>
+  <span class="text-muted text-sm"
+        th:text="'Page ' + (${page.number} + 1) + ' of ' + ${page.totalPages}"></span>
+  <a th:href="${baseUrl + '?page=' + (page.number + 1)}"
+     th:if="${page.hasNext()}" class="btn btn-outline btn-sm">Next →</a>
+</nav>
+
+<span th:fragment="cpdBadge(status)"
+      th:text="${status}"
+      th:classappend="${status == 'APPROVED'} ? 'badge badge-approved' :
+                     (${status == 'PENDING'} ? 'badge badge-pending' : 'badge badge-rejected')"
+      class="badge">STATUS</span>
+
+<span th:fragment="caseBadge(status)"
+      th:text="${status}"
+      th:classappend="${status == 'OPEN'} ? 'badge badge-open' :
+                     (${status == 'INVESTIGATION'} ? 'badge badge-invest' :
+                     (${status == 'SUSPENDED'} ? 'badge badge-suspended':
+                     (${status == 'APPEAL'} ? 'badge badge-appeal' : 'badge badge-closed')))"
+      class="badge">STATUS</span>
+
+</body>
+</html>

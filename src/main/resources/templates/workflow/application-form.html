@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title=${#bools.isTrue(isNew) ? 'New Service Request' : 'Update Application'},
+      content=~{::main})}">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<main class="container-fluid card py-4">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class=" card-header bg-info">
+                    <h3 class="mb-0 text-white font-medium"
+                        th:text="${#bools.isTrue(isNew) ? 'New Service Request' : 'Update Service Request'}"></h3>
+                </div>
+                <div class="card-body">
+
+                        <!--    Wizard stepper – only for new requests -->
+                    <div th:if="${isNew}">
+                        <ul class="wizard-steps" id="wizardStepsList" >
+                            <!-- Steps are dynamically inserted here by JS -->
+                        </ul>
+                        <form th:action="@{${#bools.isTrue(isNew) ? '/workflows/applications/new' : ('/workflows/applications/' + applicationObject.applicationId)}}"
+                              th:object="${applicationObject}"
+                              method="post"
+                              enctype="multipart/form-data">
+                            <input type="hidden" th:field="*{applicationId}" />
+                            <div class="tab-pane fade show active" id="general" role="tabpanel" th:unless="${isNew}">
+                                <div class="p-3 border rounded bg-light">
+                                    <div class="row py-4">
+                                        <div class="col-md-6">
+                                            <label class="text-muted small">SERVICE SELECTED</label>
+                                            <h5 class="fw-bold" th:text="*{serviceName}">Service Name</h5>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="text-muted small">CURRENT STATUS</label>
+                                            <div>
+                                                <span class="badge bg-info p-2" th:text="*{status}">STATUS</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="mt-2">
+                                        <h6 class="text-primary"><i class="ti-comment-alt me-1"></i>Latest Assessment Comment:</h6>
+                                        <div class="alert alert-secondary mt-2" th:text="${comments}">
+                                            Assessment comments appear here...
+                                        </div>
+                                    </div>
+                                    <div class="text-center mt-4">
+                                        <button type="button" class="btn btn-primary px-5" onclick="$('a[href=\'#Edit\']').tab('show');">
+                                            <i class="ti-pencil-alt me-1"></i> Proceed to Edit details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="Edit" role="tabpanel" th:unless="${isNew}">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Project Name</label>
+                                        <input type="text" class="form-control" th:field="*{project.name}" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Supervisor Name</label>
+                                        <input type="text" class="form-control" th:field="*{project.supervisorName}" />
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label class="form-label required" for="regionId">Region</label>
+                                        <select class="form-select" id="regionId" required
+                                                th:field="*{regionId}">
+                                            <option value="">-- Select Region --</option>
+                                            <option th:each="region : ${regions}"
+                                                    th:selected="${region.regionId == applicationObject.regionId}"
+                                                    th:text="${region.name}"
+                                                    th:value="${region.regionId}">
+                                                Region Name
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label required" for="districtId">District</label>
+                                        <select class="form-select" disabled id="districtId"
+                                                required th:field="*{districtId}">
+                                            <option value="">-- Select District --</option>
+                                            <option selected
+                                                    th:if="${applicationObject.districtId != null}"
+                                                    th:text="${applicationObject.districtName}"
+                                                    th:value="${applicationObject.districtId}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label required" for="councilId">Council</label>
+                                        <select class="form-select" disabled id="councilId"
+                                                required th:field="*{councilId}">
+                                            <option value="">-- Select Council --</option>
+                                            <option selected
+                                                    th:if="${applicationObject.councilId != null}"
+                                                    th:text="${applicationObject.councilName}"
+                                                    th:value="${applicationObject.councilId}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label required" for="wardId">Ward</label>
+                                        <select class="form-select" disabled id="wardId"
+                                                required th:field="*{wardId}">
+                                            <option value="">-- Select Ward --</option>
+                                            <option selected
+                                                    th:if="${applicationObject.wardId != null}"
+                                                    th:text="${applicationObject.wardName}"
+                                                    th:value="${applicationObject.wardId}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label required" for="streetId">Street</label>
+                                        <select class="form-select" disabled id="streetId"
+                                                required th:field="*{streetId}">
+                                            <option value="">-- Select Street --</option>
+                                            <option selected
+                                                    th:if="${applicationObject.streetId != null}"
+                                                    th:text="${applicationObject.streetName}"
+                                                    th:value="${applicationObject.streetId}"></option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-top text-end">
+                                    <button type="submit" class="btn btn-success px-5">Save Changes</button>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="documents" role="tabpanel" th:unless="${isNew}">
+                                <div class="table-responsive mt-3">
+                                    <table class="table table-bordered">
+                                        <thead class="bg-light">
+                                        <tr>
+                                            <th>File Name</th>
+                                            <th>Date Uploaded</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr th:each="doc : ${documents}">
+                                            <td th:text="${doc.fileName}">file.pdf</td>
+                                            <td th:text="${#temporals.format(doc.createdAt, 'dd-MM-yyyy HH:mm')}">Date</td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(documents)}">
+                                            <td colspan="2" class="text-center">No documents uploaded.</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="tab-content" th:if="${isNew}">
+                                <div id="step1" class="tab-pane fade show active">
+                                    <div class="row justify-content-center">
+                                        <div class="col-md-8 text-center mb-4">
+                                            <i class="bi bi-gear-fill text-secondary display-4"></i>
+                                            <h5 class="mt-2">Select Service Category</h5>
+                                            <p class="text-muted">Choose the type of service you wish to apply for to begin.</p>
+                                        </div>
+                                        <div class="col-md-7 border rounded p-4 bg-white">
+                                            <label class="form-label required">Service Type</label>
+                                            <select class="form-select" required th:field="*{serviceId}" id="serviceId">
+                                                <option value="">-- Choose a service --</option>
+                                                <option th:each="svc : ${services}"
+                                                        th:text="${svc.name}"
+                                                        th:value="${svc.serviceId}"></option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-end mt-5 pt-3 border-top">
+                                        <a th:href="@{/workflows/applications}" class="btn btn-secondary text-secondary me-3">Cancel</a>
+                                        <button type="button" class="btn btn-primary px-4" onclick="goToNextStep()">
+                                            Continue <i class="bi bi-arrow-right ms-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="step2" class="tab-pane fade">
+                                    <div id="projectDetailsSection" class="content-section">
+                                        <h5 class="mb-4 text-primary border-bottom pb-2">
+                                            <i class="bi bi-geo-alt-fill me-2"></i>Project Information
+                                        </h5>
+                                        <div class="row g-3">
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold required">Project Name</label>
+                                                <input type="text" class="form-control" th:field="*{project.name}" placeholder="e.g. Commercial Complex" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold required">Supervisor Name</label>
+                                                <input type="text" class="form-control" th:field="*{project.supervisorName}" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold required">Supervisor Phone</label>
+                                                <input type="tel" class="form-control" th:field="*{project.supervisorPhone}" placeholder="07xxxxxxxx" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold required">Scheme Type</label>
+                                                <select class="form-select" th:field="*{project.scheme}">
+                                                    <option value="">-- Select --</option>
+                                                    <option th:each="type : ${T(com.samwel.srlis.workflow.entity.Project.SchemeType).values()}"
+                                                            th:text="${type.name()}"
+                                                            th:value="${type}">
+                                                    </option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-bold required">Scheme Number</label>
+                                                <input type="number" class="form-control" th:field="*{project.schemeNumber}" />
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-bold required">Project Value (TZS)</label>
+                                                <input type="number" class="form-control" th:field="*{project.value}" />
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label required" for="regionId">Region</label>
+                                                <select class="form-select" id="regionId" required
+                                                        th:field="*{regionId}">
+                                                    <option value="">-- Select Region --</option>
+                                                    <option th:each="region : ${regions}"
+                                                            th:selected="${region.regionId == applicationObject.regionId}"
+                                                            th:text="${region.name}"
+                                                            th:value="${region.regionId}">
+                                                        Region Name
+                                                    </option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label required" for="districtId">District</label>
+                                                <select class="form-select" disabled id="districtId"
+                                                        required th:field="*{districtId}">
+                                                    <option value="">-- Select District --</option>
+                                                    <option selected
+                                                            th:if="${applicationObject.districtId != null}"
+                                                            th:text="${applicationObject.districtName}"
+                                                            th:value="${applicationObject.districtId}"></option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label required" for="councilId">Council</label>
+                                                <select class="form-select" disabled id="councilId"
+                                                        required th:field="*{councilId}">
+                                                    <option value="">-- Select Council --</option>
+                                                    <option selected
+                                                            th:if="${applicationObject.councilId != null}"
+                                                            th:text="${applicationObject.councilName}"
+                                                            th:value="${applicationObject.councilId}"></option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label required" for="wardId">Ward</label>
+                                                <select class="form-select" disabled id="wardId"
+                                                        required th:field="*{wardId}">
+                                                    <option value="">-- Select Ward --</option>
+                                                    <option selected
+                                                            th:if="${applicationObject.wardId != null}"
+                                                            th:text="${applicationObject.wardName}"
+                                                            th:value="${applicationObject.wardId}"></option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label required" for="streetId">Street</label>
+                                                <select class="form-select" disabled id="streetId"
+                                                        required th:field="*{streetId}">
+                                                    <option value="">-- Select Street --</option>
+                                                    <option selected
+                                                            th:if="${applicationObject.streetId != null}"
+                                                            th:text="${applicationObject.streetName}"
+                                                            th:value="${applicationObject.streetId}"></option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="generalMeetingBillingSection" class="content-section mt-4" style="display:none;">
+                                        <h5 class="mb-3 text-primary border-bottom pb-2"><i class="bi bi-cash-stack me-2"></i>Billing Configuration</h5>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">Billing Type</label>
+                                                <select class="form-select" id="billingType" name="billingType">
+                                                    <option value="INDIVIDUAL">Individual</option>
+                                                    <option value="GROUP">Group</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6" id="groupPeopleCountSection" style="display:none;">
+                                                <label class="form-label fw-bold">Number of People</label>
+                                                <input type="number" class="form-control" name="groupPeopleCount" id="groupPeopleCount">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between mt-5 pt-4 border-top">
+                                        <button type="button" class="btn btn-inverse px-4" onclick="goToPrevStep()">
+                                            <i class="bi bi-arrow-left me-1"></i> Back
+                                        </button>
+                                        <div>
+                                            <a th:href="@{/workflows/applications}" class="btn btn-outline-secondary px-4 me-2">Cancel</a>
+                                            <button type="button" class="btn btn-primary px-4" onclick="goToNextStep()">
+                                                Next <i class="bi bi-arrow-right ms-1"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="step3" class="tab-pane fade">
+                                    <div class="row justify-content-center">
+                                        <div class="col-md-10">
+                                            <div id="specificProjectAttachments" class="mb-4 p-3 border rounded bg-light" style="display:none;">
+
+                                                <h5 class="mb-4 text-primary border-bottom pb-2">
+                                                    <i class="bi bi-cloud-arrow-up-fill me-2"></i>Supporting Documents
+                                                </h5>
+
+                                                <p class="small text-muted fw-bold mb-2">REQUIRED PROJECT DOCUMENTS</p>
+                                                <div class="mb-3">
+                                                    <label class="form-label small">Project Contract (PDF)</label>
+                                                    <input type="file" class="form-control form-control-sm" name="projectContractFile">
+                                                </div>
+                                                <div>
+                                                    <label class="form-label small">Project Affidavit (PDF)</label>
+                                                    <input type="file" class="form-control form-control-sm" name="projectAffidavitFile">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between mt-5 pt-4 border-top">
+                                        <button type="button" class="btn btn-inverse px-4" onclick="goToPrevStep()">
+                                            <i class="bi bi-arrow-left me-1"></i> Back
+                                        </button>
+                                        <div>
+                                            <a th:href="@{/workflows/applications}" class="btn btn-outline-secondary px-4 me-2">Cancel</a>
+                                            <button type="submit" class="btn btn-primary px-5 fw-bold">
+                                                <i class="bi bi-check-circle me-1"></i> Submit
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</main>
+
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header text-white" style="background-color: #26c6da;">
+                <h5 class="modal-title"><i class="ti-wallet me-2"></i> Record Transaction Proof</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="paymentForm">
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Amount Paid (TZS)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">TZS</span>
+                                <input type="text" class="form-control fw-bold" id="modalAmountField" readonly style="color: #26c6da;">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Reference / TRX ID</label>
+                            <input type="text" class="form-control" name="referenceId" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Upload Scanned Proof</label>
+                            <input type="file" class="form-control" name="proofFile" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cyan text-white px-4" style="background-color: #26c6da;">Submit Proof</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

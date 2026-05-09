@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Regions',
+      content=~{::main})}">
+<head>
+    <title>Geo-Location Management</title>
+</head>
+<body>
+<div id="content">
+    <main  class="container-fluid card">
+        <h1 class="mb-4">Geo-Location Management | Regions</h1>
+        <div th:if="${successMessage}" class="alert alert-success" role="alert">
+            [[${successMessage}]]
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+            [[${errorMessage}]]
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a th:href="@{/metadata/regions/new}" class="btn btn-primary">
+                <i class="ti ti-plus"></i> Create New Region
+            </a>
+            <a th:href="@{/metadata/regions/reports}"
+               target="_blank"
+               class="btn btn-sm btn-outline-info">
+                <i class="fas fa-file-pdf"></i> Download Summary Report
+            </a>
+
+            <form th:action="@{/metadata/regions}" method="get" class="d-flex">
+                <input type="search" name="search" th:value="${searchTerm}"
+                       class="form-control me-2" style="width: 250px;"
+                       placeholder="Search by Name..."/>
+                <button type="submit" class="btn btn-outline-primary">Search</button>
+            </form>
+        </div>
+
+        <div th:if="${totalItems > 0}">
+            <p th:text="|Total Regions: ${totalItems}|" class="text-muted"></p>
+            <table class="table table-hover table-striped table-custom">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th><a th:href="@{/metadata/regions(sortField='name', ...)}">Name</a></th>
+                    <th><a th:href="@{/metadata/regions(sortField='code', ...)}">Code</a></th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="region,regionStat : ${regions}">
+                    <td th:text="${regionStat.count}"></td>
+                    <td th:text="${region.name}"></td>
+                    <td th:text="${region.code}"></td>
+                    <td>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-info dropdown-toggle"
+                                    type="button" id="dropdownMenuButton1"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                    <i class="fas fa-cog"></i>
+                                    Actions
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                                <li>
+                                    <a class="dropdown-item"
+                                       style="color: #0b67cd;"
+                                       th:href="@{/metadata/regions/edit/{regionId}(regionId=${region.regionId})}">
+                                        <i class="fas fa-edit me-2"></i>
+                                        Configure
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item danger"
+                                       style="color: #ff0000;"
+                                       th:href="@{/metadata/regions/delete/{regionId}(regionId=${region.regionId})}">
+                                        <i class="fas fa-trash-alt me-2"></i>
+                                        Delete
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:unless="${totalItems > 0}">
+            <p class="text-center text-muted">No regions found.</p>
+        </div>
+
+        <div th:if="${totalPages > 0}" class="d-flex justify-content-between align-items-center mt-4">
+
+            <div class="text-muted small">
+                Showing
+                <span th:text="${totalItems == 0 ? 0 : (currentPage - 1) * pageSize + 1}">1</span>
+                to
+                <span th:text="${currentPage * pageSize > totalItems ? totalItems : currentPage * pageSize}">10</span>
+                of <span th:text="${totalItems}">50</span> entries
+            </div>
+
+            <nav aria-label="Page navigation">
+                <ul class="pagination mb-0">
+
+                    <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/metadata/regions(page=${currentPage - 1}, size=${pageSize}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword})}"
+                           aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(1, totalPages)}"
+                        th:classappend="${i == currentPage} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/metadata/regions(page=${i}, size=${pageSize}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword})}"
+                           th:text="${i}">1</a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${currentPage >= totalPages} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/metadata/regions(page=${currentPage + 1}, size=${pageSize}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword})}"
+                           aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+</body>
+</html>

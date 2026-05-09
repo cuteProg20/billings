@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+          title='Board Report',
+          content=~{::main}
+      )}">
+
+<body>
+<main class="container-fluid py-4">
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+        <form method="get"
+              th:action="@{/reports/compliance}"
+              class="row g-2 align-items-center">
+
+          <div class="col-auto">
+            <label class="form-label mb-0 fw-semibold">Quarter</label>
+            <select name="quarter" class="form-select">
+              <option th:each="q : ${quarters}"
+                      th:value="${q}"
+                      th:text="'Q' + ${q}"
+                      th:selected="${q == activeQuarter}">
+              </option>
+            </select>
+          </div>
+
+          <div class="col-auto">
+            <label class="form-label mb-0 fw-semibold">Year</label>
+            <select name="year" class="form-select">
+              <option th:each="y : ${#numbers.sequence(currentYear - 2, currentYear)}"
+                      th:value="${y}"
+                      th:text="${y}"
+                      th:selected="${y == activeYear}">
+              </option>
+            </select>
+          </div>
+
+          <div class="col-auto">
+            <button type="submit" class="btn btn-inverse mt-3">
+              <i class="fa fa-filter me-1"></i>
+              Apply
+            </button>
+          </div>
+
+        </form>
+        <div>
+          <a th:href="@{/reports/compliance/export(quarter=${activeQuarter},year=${activeYear})}"
+             class="btn btn-primary">
+            <i class="fa fa-download me-1"></i>
+            Export PDF
+          </a>
+        </div>
+
+      </div>
+
+      <div class="row p-5">
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-info shadow h-100">
+            <div class="card-body py-3">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                    CPD Compliance Rate
+                  </div>
+                  <div class="h3 mb-1 font-weight-bold text-gray-800" th:text="${#numbers.formatDecimal(summary.cpdComplianceRate,1,1)} + '%'">
+                    0%
+                  </div>
+                  <span th:text="${summary.compliantSurveyors} + ' of ' + ${summary.totalSurveyors} + ' compliant'" class="badge badge-success px-2 py-1"></span>
+                </div>
+                <div class="col-auto">
+                  <i class="fas fa-certificate fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-warning shadow h-100">
+            <div class="card-body py-3">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                    Open Cases
+                  </div>
+                  <div class="h3 mb-1 font-weight-bold text-gray-800" th:text="${summary.openCases}">0</div>
+                  <span class="badge badge-warning px-2 py-1" th:text="'Investigating: ' + ${summary.underInvestigation}"></span>
+                </div>
+                <div class="col-auto">
+                  <i class="fas fa-bomb fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-success shadow h-100">
+            <div class="card-body py-3">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                    Closed This Quarter
+                  </div>
+                  <div class="h3 mb-1 font-weight-bold text-gray-800" th:text="${summary.closedActioned + summary.closedNoAction}">
+                    0
+                  </div>
+                  <span class="badge badge-success px-2 py-1" th:text="${summary.closedActioned} + ' actioned · ' + ${summary.closedNoAction} + ' no action'"></span>
+                </div>
+                <div class="col-auto">
+                  <i class="fas fa-dot-circle-o fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-danger shadow h-100">
+            <div class="card-body py-3">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                    Suspended Licenses
+                  </div>
+                  <div class="h3 mb-1 font-weight-bold text-gray-800" th:text="${summary.suspendedCases}">0</div>
+                  <span class="badge badge-warning px-2 py-1" th:text="${summary.appealCases} + ' on appeal'"></span>
+                </div>
+                <div class="col-auto">
+                  <i class="fas fa-eraser fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-xl-8 col-md-6 mb-4">
+          <div style="flex:1" class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead><tr><th>Name</th><th>License</th><th>Points</th><th>Gap</th></tr></thead>
+                  <tbody>
+                  <tr th:each="row : ${summary.nonCompliantSurveyors}" class="non-compliant">
+                    <td><strong th:text="${row.surveyorName}"></strong></td>
+                    <td class="text-muted text-sm" th:text="${row.licenseNumber}"></td>
+                    <td th:text="${row.hoursCompleted} + ' / ' + ${row.hoursRequired}"></td>
+                    <td><span class="badge badge-rejected"
+                              th:text="'−' + (${row.hoursRequired - row.hoursCompleted}) + ' pts'"></span></td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(summary.nonCompliantSurveyors)}">
+                    <td colspan="4" class="empty-state">All surveyors are compliant 🎉</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Cases by Status</span></div>
+            <div class="card-body">
+              <div th:each="label, i : ${ {'OPEN','INVESTIGATION','SUSPENDED','APPEAL','CLOSED_ACTIONED'} }">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+                  <div style="width:150px">
+                <span class="badge"
+                      th:classappend="${label=='OPEN'} ? 'badge-open' :
+                                     (${label=='INVESTIGATION'} ? 'badge-invest' :
+                                     (${label=='SUSPENDED'} ? 'badge-suspended' :
+                                     (${label=='APPEAL'} ? 'badge-appeal' : 'badge-closed')))"
+                      th:text="${label}"></span>
+                  </div>
+                  <div style="flex:1;height:8px;background:var(--border);border-radius:4px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

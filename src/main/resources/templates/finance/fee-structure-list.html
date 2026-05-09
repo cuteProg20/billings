@@ -1,0 +1,130 @@
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{fragments/layout/_base :: html(
+      title='Fee Structure',
+      content=~{::main})}">
+<head>
+    <title>Fee Structures</title>
+</head>
+<body>
+
+<div id="content">
+    <main  class="container-fluid card">
+    <h1 class="mb-4">Fee Structure Definitions</h1>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a th:href="@{/finance/fee-structures/new}" class="btn btn-primary">
+            <i class="ti ti-plus"></i>
+            Create New Structure
+        </a>
+
+        <form th:action="@{/finance/fee-structures}" method="get" class="d-flex">
+            <input type="search" name="search" th:value="${searchTerm}"
+                   class="form-control me-2" style="width: 250px;"
+                   placeholder="Search by Amount (TZS/USD)..."/>
+            <button type="submit" class="btn btn-secondary">Search</button>
+        </form>
+    </div>
+
+        <table class="table table-hover table-striped table-custom">
+            <thead>
+            <tr>
+                <th>#</th>
+            <th>Fee Name</th>
+            <th>Service Type</th>
+            <th>Amount Local (TZS)</th>
+            <th>Amount Foreign (USD)</th>
+
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="structure, structureStat : ${structurePage.content}">
+            <td th:text="${structureStat.count}"></td>
+            <td th:text="${structure.feeTypeName}">01.01.01</td>
+
+            <td th:text="${structure.offeringName}">SERVICE REQUEST</td>
+
+            <td th:text="${#numbers.formatCurrency(structure.amountTZS)}">50,000.00</td>
+            <td th:text="${#numbers.formatCurrency(structure.amountUSD)}">20.00</td>
+
+
+
+            <td>
+               <div class="dropdown">
+                   <button class="btn btn-sm btn-info dropdown-toggle"
+                           type="button"
+                           id="dropdownMenuButton1"
+                           data-bs-toggle="dropdown"
+                           aria-expanded="false">
+                       <i class="fas fa-cog"></i>
+                       Actions
+                   </button>
+                   <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                       <li>
+                           <a class="dropdown-item"
+                              style="color: #0b67cd"
+                              th:href="@{/finance/fee-structures/{id}/edit(id=${structure.feeStructureId})}">
+                               <i class="fas fa-edit me-2"></i>
+                               Edit
+                           </a>
+                       </li>
+                       <li>
+                           <a class="dropdown-item"
+                              style="color: red"
+                              th:href="@{/finance/fee-structures/{id}/delete(id=${structure.feeStructureId})}"
+                              onclick="return confirm('Are you sure you want to soft-delete this structure?')">
+                               <i class="fas fa-trash-alt me-2"></i>
+                               Delete
+                           </a>
+                       </li>
+                   </ul>
+               </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+        <div th:if="${structurePage.totalPages > 0}" class="d-flex justify-content-between align-items-center mt-4">
+
+            <div class="text-muted small">
+                Showing
+                <span th:text="${structurePage.totalElements == 0 ? 0 : (structurePage.number * structurePage.size + 1)}">1</span>
+                to
+                <span th:text="${(structurePage.number + 1) * structurePage.size > structurePage.totalElements ? structurePage.totalElements : (structurePage.number + 1) * structurePage.size}">10</span>
+                of <span th:text="${structurePage.totalElements}">50</span> entries
+            </div>
+
+            <nav aria-label="Page navigation">
+                <ul class="pagination mb-0">
+
+                    <li class="page-item" th:classappend="${!structurePage.hasPrevious()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/finance/fee-structures(page=${structurePage.number - 1}, size=${structurePage.size}, search=${searchTerm}, sort=${sortField + ',' + sortDir})}"
+                           aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    <li class="page-item"
+                        th:each="pageNumber : ${#numbers.sequence(0, structurePage.totalPages - 1)}"
+                        th:classappend="${pageNumber == structurePage.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/finance/fee-structures(page=${pageNumber}, size=${structurePage.size}, search=${searchTerm}, sort=${sortField + ',' + sortDir})}"
+                           th:text="${pageNumber + 1}">1</a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${!structurePage.hasNext()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/finance/fee-structures(page=${structurePage.number + 1}, size=${structurePage.size}, search=${searchTerm}, sort=${sortField + ',' + sortDir})}"
+                           aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

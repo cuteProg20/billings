@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cases List')}"></head>
+<body class="shell">
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+<div class="main">
+  <header th:replace="~{fragments/layout :: topbar('Disciplinary Cases', 'List view')}"></header>
+  <div class="content">
+    <div th:replace="~{fragments/layout :: flashes}"></div>
+
+    <div class="flex-between mb-4">
+      <form method="get" th:action="@{/compliance/cases/list}" class="flex">
+        <select name="status" onchange="this.form.submit()">
+          <option value="">All statuses</option>
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                  th:selected="${s == activeStatus}"></option>
+        </select>
+      </form>
+      <div class="flex">
+        <a th:href="@{/compliance/cases}" class="btn btn-outline">⬛ Board View</a>
+        <a th:href="@{/compliance/cases/new}" class="btn btn-danger">+ Open Case</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Case No.</th><th>Surveyor</th><th>Description</th>
+            <th>Status</th><th>Opened</th><th>Outcome</th><th></th>
+          </tr></thead>
+          <tbody>
+            <tr th:each="c : ${casePage}">
+              <td><strong style="color:var(--primary)" th:text="${c.caseNumber}"></strong></td>
+              <td>
+                <strong th:text="${c.surveyorFullName}"></strong><br>
+                <span class="text-muted text-sm" th:text="${c.surveyorLicenseNumber}"></span>
+              </td>
+              <td style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"
+                  th:text="${c.description}"></td>
+              <td>
+                <span class="badge"
+                      th:classappend="${c.status.name()=='OPEN'} ? 'badge-open' :
+                                     (${c.status.name()=='INVESTIGATION'} ? 'badge-invest' :
+                                     (${c.status.name()=='SUSPENDED'} ? 'badge-suspended' :
+                                     (${c.status.name()=='APPEAL'} ? 'badge-appeal' : 'badge-closed')))"
+                      th:text="${c.status}"></span>
+              </td>
+              <td class="text-muted text-sm"
+                  th:text="${#temporals.format(c.openedAt,'dd MMM yyyy')}"></td>
+              <td>
+                <span th:if="${c.outcome}"
+                      class="badge badge-suspended" th:text="${c.outcome.decisionType}"></span>
+                <span th:unless="${c.outcome}" class="text-muted text-sm">None</span>
+              </td>
+              <td><a th:href="@{/compliance/cases/{id}(id=${c.id})}" class="btn btn-outline btn-sm">View</a></td>
+            </tr>
+            <tr th:if="${casePage.isEmpty()}">
+              <td colspan="7" class="empty-state">No cases found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div th:replace="~{fragments/layout :: pagination(${casePage}, '/cases/list')}"></div>
+  </div>
+</div>
+</body>
+</html>
